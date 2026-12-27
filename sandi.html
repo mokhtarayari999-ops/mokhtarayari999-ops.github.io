@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Sandi AI</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0f19; color: #f1f5f9; margin: 0; padding: 14px; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .header h2 { margin: 0; color: #38bdf8; font-size: 19px; }
+    .header p { margin: 3px 0 0; font-size: 11px; color: #94a3b8; }
+    .card { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #334155; }
+    input, textarea { width: 100%; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 14px; margin-top: 5px; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: white; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-copy { background: #10b981; color: #064e3b; margin-top: 8px; }
+    .result-box { white-space: pre-wrap; line-height: 1.6; font-size: 14px; color: #e2e8f0; }
+    .hidden { display: none; }
+    label { font-size: 12px; color: #cbd5e1; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>⚡ Sandi AI Assistant</h2>
+    <p>مترجمك وشارحك التقني بالدارجة التونسية</p>
+  </div>
+
+  <div class="card" id="keyCard">
+    <label>🔑 مفتاح Gemini API (يتحفظ في تليفونك):</label>
+    <input type="password" id="apiKeyInput" placeholder="AQ.Ab8..." />
+    <button class="btn btn-secondary" onclick="saveKey()">حفظ المفتاح</button>
+  </div>
+
+  <div class="card">
+    <label>📸 اختار لقطة شاشة (Screenshot) من X أو Reddit:</label>
+    <input type="file" id="imageInput" accept="image/*" />
+    
+    <div style="text-align:center; margin: 8px 0; color:#64748b; font-size:11px;">— أو الصق النص مباشرة —</div>
+    
+    <button class="btn btn-secondary" onclick="pasteFromClipboard()">📋 لصق سريع من الحافظة (Paste)</button>
+    <textarea id="textInput" rows="2" placeholder="النص الانجليزي يظهر هنا..."></textarea>
+
+    <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeContent()">🚀 ترجم واشرح واقترح رد</button>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <label>💡 التحليل والترجمة:</label>
+    <div class="result-box" id="outputText"></div>
+    <button class="btn btn-copy" onclick="copyReply()">📄 نسخ الرد الانجليزي المقترح</button>
+  </div>
+
+  <script>
+    let suggestedReplyOnly = "";
+
+    window.onload = () => {
+      const savedKey = localStorage.getItem("gemini_api_key");
+      if (savedKey) {
+        document.getElementById("apiKeyInput").value = savedKey;
+      }
+    };
+
+    function saveKey() {
+      const rawKey = document.getElementById("apiKeyInput").value;
+      const cleanKey = rawKey.replace(/[^\x21-\x7E]/g, "");
+      if (!cleanKey) return alert("حط المفتاح أولاً يا بطل!");
+      localStorage.setItem("gemini_api_key", cleanKey);
+      document.getElementById("apiKeyInput").value = cleanKey;
+      alert("✅ تم حفظ وتنظيف المفتاح بنجاح!");
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("textInput").value = text;
+      } catch (err) {
+        alert("اضغط مطولاً في الخانة واعمل Coller يدوياً.");
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function analyzeContent() {
+      const rawSaved = localStorage.getItem("gemini_api_key") || "";
+      const apiKey = rawSaved.replace(/[^\x21-\x7E]/g, "");
+      if (!apiKey) return alert("احفظ مفتاح Gemini API الفوق أولاً!");
+
+      const fileInput = document.getElementById("imageInput");
+      const textVal = document.getElementById("textInput").value.trim();
+      const btn = document.getElementById("analyzeBtn");
+      const resultCard = document.getElementById("resultCard");
+      const outputText = document.getElementById("outputText");
+
+      if (!fileInput.files.length && !textVal) {
+        return alert("اختار لقطة شاشة أو الصق نص باش نحللوه!");
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ جاري التحليل بالذكاء الاصطناعي...";
+      resultCard.classList.remove("hidden");
+      outputText.innerText = "لحظة بركة يا صاحبي...";
+
+      const systemPrompt = `أنت مساعد تقني تونسي محترف. حلل الصورة أو النص المرفق وأعطني الإجابة في 3 أقسام واضحة ومختصرة جداً:
+1. 🇹🇳 الترجمة بالدارجة التونسية: (ترجم المعنى بدقة وببساطة).
+2. 🧠 الشرح التقني: (اشرح أي مصطلح تقني أو برمجي أو مالي موجود).
+3. 💬 الرد الانجليزي المقترح: (اكتب رداً قصيراً ذكياً واحترافياً بالانجليزية يصلح للتعليق على هذا المنشور، وضعه بين علامتي [[ و ]] هكذا: [[Your reply here]]).`;
+
+      const parts = [{ text: systemPrompt }];
+      if (textVal) parts.push({ text: "النص المراد تحليله:\n" + textVal });
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const base64Data = await fileToBase64(file);
+        parts.push({
+          inline_data: {
+            mime_type: file.type,
+            data: base64Data
+          }
+        });
+      }
+
+      try {
+        const p1 = "https://";
+        const p2 = "generativelanguage";
+        const p3 = ".googleapis.com";
+        const p4 = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
+        const fullUrl = p1 + p2 + p3 + p4 + encodeURIComponent(apiKey);
+
+        const response = await fetch(fullUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const fullReply = data.candidates[0].content.parts[0].text;
+        outputText.innerText = fullReply;
+
+        const match = fullReply.match(/\[\[(.*?)\]\]/s);
+        suggestedReplyOnly = match ? match[1].trim() : fullReply;
+      } catch (err) {
+        outputText.innerText = "❌ صار خطأ: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🚀 ترجم واشرح واقترح رد";
+      }
+    }
+
+    function copyReply() {
+      if (!suggestedReplyOnly) return;
+      navigator.clipboard.writeText(suggestedReplyOnly);
+      alert("✅ تم نسخ الرد الانجليزي! امشي طول واعمل Coller في X أو Reddit.");
+    }
+  </script>
+</body>
+</html>
