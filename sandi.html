@@ -107,11 +107,15 @@
       const res = await fetch(getBaseUrl() + "models?key=" + encodeURIComponent(key));
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
-      modelList = (data.models || []).filter(m =>
+      const all = (data.models || []).filter(m =>
         m.supportedGenerationMethods &&
         m.supportedGenerationMethods.includes("generateContent") &&
-        !m.name.includes("tts") && !m.name.includes("audio") && !m.name.includes("image") && !m.name.includes("embedding")
+        !m.name.includes("tts") && !m.name.includes("audio") && !m.name.includes("image") && !m.name.includes("embedding") && !m.name.includes("thinking")
       ).map(m => m.name);
+      const lite = all.filter(n => n.includes("lite"));
+      const flash = all.filter(n => n.includes("flash") && !n.includes("lite"));
+      const rest = all.filter(n => !n.includes("flash"));
+      modelList = [...lite, ...flash, ...rest];
       return modelList;
     }
     async function runSandi() {
@@ -120,8 +124,8 @@
       const f = document.getElementById("imageInput"), txt = document.getElementById("textInput").value.trim();
       if (!f.files.length && !txt) return alert("اختار صورة أو اكتب نص!");
       const btn = document.getElementById("analyzeBtn"), out = document.getElementById("outputText"), cp = document.getElementById("copyBtn");
-      btn.disabled = true; btn.innerText = "⏳ جاري التنفيذ...";
-      document.getElementById("resultCard").classList.remove("hidden"); cp.classList.add("hidden"); out.innerText = "لحظة يا صاحبي...";
+      btn.disabled = true; btn.innerText = "⏳ جاري التنفيذ بأقصى سرعة...";
+      document.getElementById("resultCard").classList.remove("hidden"); cp.classList.add("hidden"); out.innerText = "جاري الاتصال بأسرع سيرفر...";
       const parts = [{ text: prompts[currentSkill] }];
       if (txt) parts.push({ text: txt });
       if (f.files.length > 0) parts.push({ inline_data: { mime_type: f.files[0].type, data: await toB64(f.files[0]) } });
@@ -139,7 +143,7 @@
             break;
           } catch (e) { lastErr = e.message; }
         }
-        if (!rep) throw new Error(lastErr || "السيرفر مشغول، أعد المحاولة بعد ثواني");
+        if (!rep) throw new Error(lastErr || "السيرفر مشغول لحظياً، اضغط مرة أخرى");
         const m = rep.match(/\[\[(.*?)\]\]/s);
         extracted = m ? m[1].trim() : "";
         out.innerText = rep.replace(/\[\[|\]\]/g, "");
