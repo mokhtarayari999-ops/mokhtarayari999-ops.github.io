@@ -108,10 +108,17 @@
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
       const valid = (data.models || []).filter(m =>
-        m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent")
+        m.supportedGenerationMethods &&
+        m.supportedGenerationMethods.includes("generateContent") &&
+        !m.name.includes("tts") &&
+        !m.name.includes("audio") &&
+        !m.name.includes("image") &&
+        !m.name.includes("embedding")
       );
-      const flash = valid.find(m => m.name.includes("flash")) || valid[0];
-      if (!flash) throw new Error("لا يوجد موديل متاح لهذا المفتاح");
+      const flash = valid.find(m => m.name.includes("flash") && !m.name.includes("lite")) ||
+                    valid.find(m => m.name.includes("flash")) ||
+                    valid[0];
+      if (!flash) throw new Error("لا يوجد موديل نصي متاح");
       cachedModel = flash.name;
       return cachedModel;
     }
