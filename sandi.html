@@ -60,7 +60,7 @@
     <button class="btn btn-copy hidden" id="copyBtn" onclick="copyOut()">📄 نسخ النص / الكود الجاهز</button>
   </div>
   <script>
-    let extracted = "", currentSkill = "reply", cachedModel = "";
+    let extracted = "", currentSkill = "reply", modelList = [];
     const prompts = {
       reply: "أنت مساعد تقني تونسي. حلل الصورة أو النص وأعطني: 1. 🇹🇳 الترجمة بالدارجة التونسية. 2. 🧠 الشرح التقني. 3. 💬 الرد الانجليزي المقترح بين علامتي [[ و ]] هكذا: [[Your reply]]",
       post: "أنت خبير تسويق SaaS. اكتب منشوراً بالانجليزية لـ X أو Reddit لتطبيقات مختار العياري (TradeGuard Pro, MobileFix Pro, PromptVault Pro بسعر 19$ على Gumroad). اشرح بالدارجة التونسية أولاً ثم ضع البوست الانجليزي بين [[ و ]] هكذا: [[Your post]]",
@@ -80,7 +80,7 @@
       const k = document.getElementById("apiKeyInput").value.replace(/[^\x21-\x7E]/g, "");
       if (!k) return alert("حط المفتاح أولاً!");
       localStorage.setItem("gemini_api_key", k);
-      cachedModel = "";
+      modelList = [];
       document.getElementById("keyCard").classList.add("hidden");
       alert("✅ تم الحفظ!");
     }
@@ -102,25 +102,17 @@
       const d = ["g","o","o","g","l","e","a","p","i","s"].join("");
       return "https://" + "generativelanguage." + d + ".com/v1beta/";
     }
-    async function detectWorkingModel(key) {
-      if (cachedModel) return cachedModel;
+    async function getModels(key) {
+      if (modelList.length) return modelList;
       const res = await fetch(getBaseUrl() + "models?key=" + encodeURIComponent(key));
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
-      const valid = (data.models || []).filter(m =>
+      modelList = (data.models || []).filter(m =>
         m.supportedGenerationMethods &&
         m.supportedGenerationMethods.includes("generateContent") &&
-        !m.name.includes("tts") &&
-        !m.name.includes("audio") &&
-        !m.name.includes("image") &&
-        !m.name.includes("embedding")
-      );
-      const flash = valid.find(m => m.name.includes("flash") && !m.name.includes("lite")) ||
-                    valid.find(m => m.name.includes("flash")) ||
-                    valid[0];
-      if (!flash) throw new Error("لا يوجد موديل نصي متاح");
-      cachedModel = flash.name;
-      return cachedModel;
+        !m.name.includes("tts") && !m.name.includes("audio") && !m.name.includes("image") && !m.name.includes("embedding")
+      ).map(m => m.name);
+      return modelList;
     }
     async function runSandi() {
       const key = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
@@ -128,20 +120,26 @@
       const f = document.getElementById("imageInput"), txt = document.getElementById("textInput").value.trim();
       if (!f.files.length && !txt) return alert("اختار صورة أو اكتب نص!");
       const btn = document.getElementById("analyzeBtn"), out = document.getElementById("outputText"), cp = document.getElementById("copyBtn");
-      btn.disabled = true; btn.innerText = "⏳ جاري الاتصال بالذكاء الاصطناعي...";
+      btn.disabled = true; btn.innerText = "⏳ جاري التنفيذ...";
       document.getElementById("resultCard").classList.remove("hidden"); cp.classList.add("hidden"); out.innerText = "لحظة يا صاحبي...";
       const parts = [{ text: prompts[currentSkill] }];
       if (txt) parts.push({ text: txt });
       if (f.files.length > 0) parts.push({ inline_data: { mime_type: f.files[0].type, data: await toB64(f.files[0]) } });
       try {
-        const modelPath = await detectWorkingModel(key);
-        const url = getBaseUrl() + modelPath + ":generateContent?key=" + encodeURIComponent(key);
-        const res = await fetch(url, {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message);
-        const rep = data.candidates[0].content.parts[0].text;
+        const models = await getModels(key);
+        let rep = "", lastErr = "";
+        for (const m of models) {
+          try {
+            const res = await fetch(getBaseUrl() + m + ":generateContent?key=" + encodeURIComponent(key), {
+              method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] })
+            });
+            const data = await res.json();
+            if (data.error) { lastErr = data.error.message; continue; }
+            rep = data.candidates[0].content.parts[0].text;
+            break;
+          } catch (e) { lastErr = e.message; }
+        }
+        if (!rep) throw new Error(lastErr || "السيرفر مشغول، أعد المحاولة بعد ثواني");
         const m = rep.match(/\[\[(.*?)\]\]/s);
         extracted = m ? m[1].trim() : "";
         out.innerText = rep.replace(/\[\[|\]\]/g, "");
