@@ -120,8 +120,8 @@
       if (f.files.length > 0) parts.push({ inline_data: { mime_type: f.files[0].type, data: await toB64(f.files[0]) } });
       try {
         let rep;
-        try { rep = await askApi(key, "gemini-2.5-flash", parts); }
-        catch (e) { rep = await askApi(key, "gemini-2.0-flash", parts); }
+        try { rep = await askApi(key, "gemini-3.8-flash", parts); }
+        catch (e) { rep = await askApi(key, "gemini-3.8-flash-lite", parts); }
         const m = rep.match(/\[\[(.*?)\]\]/s);
         extracted = m ? m[1].trim() : "";
         out.innerText = rep.replace(/\[\[|\]\]/g, "");
