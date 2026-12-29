@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f19" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>Sandi AI Pro</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { background: #0b0f19; color: #f1f5f9; margin: 0; padding: 14px; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .header h2 { margin: 0; color: #38bdf8; font-size: 18px; }
@@ -16,7 +15,7 @@
     .card { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #334155; }
     input, textarea { width: 100%; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 14px; margin-top: 6px; }
     .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .skill-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; transition: 0.2s; }
+    .skill-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .skill-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
     .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 8px; }
     .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: white; }
@@ -29,178 +28,111 @@
   </style>
 </head>
 <body>
-
   <div class="header">
-    <div>
-      <h2>⚡ Sandi AI Pro</h2>
-      <p>سندك التقني والتسويقي بالدارجة التونسية</p>
-    </div>
-    <button class="gear-btn" onclick="toggleKeyCard()">🔑 المفتاح</button>
+    <div><h2>⚡ Sandi AI Pro</h2><p>سندك التقني والتسويقي بالدارجة التونسية</p></div>
+    <button class="gear-btn" onclick="document.getElementById('keyCard').classList.toggle('hidden')">🔑 المفتاح</button>
   </div>
-
   <div class="card" id="keyCard">
-    <label>🔑 مفتاح Gemini API (يتحفظ في تليفونك):</label>
+    <label>🔑 مفتاح Gemini API:</label>
     <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
     <button class="btn btn-secondary" onclick="saveKey()">حفظ وإخفاء</button>
   </div>
-
   <div class="card">
-    <label style="margin-bottom: 6px;">🎯 اختار المهارة (Skill Mode):</label>
+    <label style="margin-bottom:6px;">🎯 اختار المهارة:</label>
     <div class="skills-grid">
       <button class="skill-btn active" onclick="setSkill('reply', this)">💬 ترجمة ورد X/Reddit</button>
       <button class="skill-btn" onclick="setSkill('post', this)">🚀 اكتبلي بوست بيع</button>
       <button class="skill-btn" onclick="setSkill('code', this)">💻 تصليح كود Capacitor</button>
       <button class="skill-btn" onclick="setSkill('idea', this)">💡 استخرج فكرة تطبيق</button>
     </div>
-
-    <label>📸 صورة / لقطة شاشة (اختياري):</label>
+    <label>📸 صورة (اختياري):</label>
     <input type="file" id="imageInput" accept="image/*" />
-    
     <div style="display:flex; gap:6px; margin-top:8px;">
-      <button class="btn btn-secondary" style="margin-top:0;" onclick="pasteFromClipboard()">📋 لصق سريع</button>
-      <button class="btn btn-clear" style="margin-top:0; width:40%;" onclick="clearInputs()">🗑️ مسح</button>
+      <button class="btn btn-secondary" style="margin-top:0;" onclick="pasteTxt()">📋 لصق سريع</button>
+      <button class="btn btn-clear" style="margin-top:0; width:40%;" onclick="clearAll()">🗑️ مسح</button>
     </div>
-    
     <textarea id="textInput" rows="3" placeholder="الصق النص الانجليزي، أو اكتب فكرتك بالدارجة هنا..."></textarea>
-
     <button class="btn btn-primary" id="analyzeBtn" onclick="runSandi()">⚡ نفّذ المهارة الآن</button>
   </div>
-
   <div class="card hidden" id="resultCard">
     <label>💡 النتيجة الاحترافية:</label>
     <div class="result-box" id="outputText"></div>
-    <button class="btn btn-copy hidden" id="copyBtn" onclick="copyExtracted()">📄 نسخ النص / الكود الجاهز</button>
+    <button class="btn btn-copy hidden" id="copyBtn" onclick="copyOut()">📄 نسخ النص / الكود الجاهز</button>
   </div>
-
   <script>
-    let extractedContent = "";
-    let currentSkill = "reply";
-
-    const skillPrompts = {
-      reply: `أنت السند القوي، مساعد تقني تونسي محترف. حلل الصورة أو النص المرفق وأعطني الإجابة في 3 أقسام مختصرة وواضحة:
-1. 🇹🇳 الترجمة بالدارجة التونسية: (ترجم المعنى بدقة وببساطة).
-2. 🧠 الشرح التقني: (اشرح أي مصطلح تقني أو برمجي أو مالي موجود).
-3. 💬 الرد الانجليزي المقترح: (اكتب رداً قصيراً ذكياً واحترافياً بالانجليزية يصلح للتعليق في X أو Reddit بدون سبام، وضعه بين علامتي [[ و ]] هكذا: [[Your reply here]]).`,
-
-      post: `أنت خبير تسويق منتجات رقمية (SaaS & Gumroad). بناءً على فكرة المستخدم أو الصورة، اكتب منشوراً تسويقياً جذاباً بالانجليزية لـ X أو Reddit للترويج لتطبيقات المطور مختار العياري (TradeGuard Pro, MobileFix Pro, PromptVault Pro - تطبيقات Capacitor تعمل Offline بسعر 19$ على Gumroad).
-أعطني الإجابة في قسمين:
-1. 🇹🇳 الشرح بالدارجة التونسية: (لماذا هذا البوست مقنع وكيف تنشره).
-2. 🚀 البوست الانجليزي الجاهز: (ضعه كاملاً بين علامتي [[ و ]] هكذا: [[Your English post here]]).`,
-
-      code: `أنت مهندس برمجيات أول متخصص في تطبيقات Capacitor والأندرويد (HTML/CSS/JS). حلل الكود أو صورة الخطأ المرفقة، اشرح المشكلة بالدارجة التونسية باختصار، ثم أعطني الكود الكامل النظيف والمصحح بدون أي اختصارات، وضع الكود النهائي الجاهز للنسخ بين علامتي [[ و ]] هكذا: [[Full clean code here]].`,
-
-      idea: `أنت محلل أسواق تطبيقات أندرويد. حلل النقاش أو الصورة المرفقة، واستخرج فكرة تطبيق Capacitor يعمل بدون إنترنت (Offline) يحل مشكلة حقيقية ويمكن بيعه على Gumroad بـ 19$. اشرح الفكرة والميزات الأساسية بالدارجة التونسية، ثم اكتب وصفاً تسويقياً قصيراً للفكرة بالانجليزية بين علامتي [[ و ]] هكذا: [[English product pitch]].`
+    let extracted = "", currentSkill = "reply";
+    const prompts = {
+      reply: "أنت مساعد تقني تونسي. حلل الصورة أو النص وأعطني: 1. 🇹🇳 الترجمة بالدارجة التونسية. 2. 🧠 الشرح التقني. 3. 💬 الرد الانجليزي المقترح بين علامتي [[ و ]] هكذا: [[Your reply]]",
+      post: "أنت خبير تسويق SaaS. اكتب منشوراً بالانجليزية لـ X أو Reddit لتطبيقات مختار العياري (TradeGuard Pro, MobileFix Pro, PromptVault Pro بسعر 19$ على Gumroad). اشرح بالدارجة التونسية أولاً ثم ضع البوست الانجليزي بين [[ و ]] هكذا: [[Your post]]",
+      code: "أنت مهندس برمجيات Capacitor. اشرح المشكلة بالدارجة التونسية باختصار، ثم ضع الكود الكامل النظيف والمصحح بين [[ و ]] هكذا: [[Clean code]]",
+      idea: "استخرج من النقاش أو الصورة فكرة تطبيق Capacitor يعمل Offline يباع بـ 19$ على Gumroad. اشرحها بالدارجة التونسية ثم ضع الوصف الانجليزي بين [[ و ]] هكذا: [[English pitch]]"
     };
-
     window.onload = () => {
-      const savedKey = localStorage.getItem("gemini_api_key");
-      if (savedKey) {
-        document.getElementById("apiKeyInput").value = savedKey;
-        document.getElementById("keyCard").classList.add("hidden");
-      }
+      const k = localStorage.getItem("gemini_api_key");
+      if (k) { document.getElementById("apiKeyInput").value = k; document.getElementById("keyCard").classList.add("hidden"); }
     };
-
-    function toggleKeyCard() {
-      document.getElementById("keyCard").classList.toggle("hidden");
-    }
-
-    function setSkill(skill, btnElement) {
-      currentSkill = skill;
+    function setSkill(s, el) {
+      currentSkill = s;
       document.querySelectorAll(".skill-btn").forEach(b => b.classList.remove("active"));
-      btnElement.classList.add("active");
+      el.classList.add("active");
     }
-
     function saveKey() {
-      const rawKey = document.getElementById("apiKeyInput").value;
-      const cleanKey = rawKey.replace(/[^\x21-\x7E]/g, "");
-      if (!cleanKey) return alert("حط المفتاح أولاً يا بطل!");
-      localStorage.setItem("gemini_api_key", cleanKey);
-      document.getElementById("apiKeyInput").value = cleanKey;
+      const k = document.getElementById("apiKeyInput").value.replace(/[^\x21-\x7E]/g, "");
+      if (!k) return alert("حط المفتاح أولاً!");
+      localStorage.setItem("gemini_api_key", k);
       document.getElementById("keyCard").classList.add("hidden");
-      alert("✅ تم حفظ المفتاح وتفعيل Sandi Pro!");
+      alert("✅ تم الحفظ!");
     }
-
-    async function pasteFromClipboard() {
-      try {
-        const text = await navigator.clipboard.readText();
-        document.getElementById("textInput").value = text;
-      } catch (err) {
-        alert("اضغط مطولاً في الخانة واعمل Coller يدوياً.");
-      }
+    async function pasteTxt() {
+      try { document.getElementById("textInput").value = await navigator.clipboard.readText(); }
+      catch (e) { alert("اضغط مطولاً واعمل Coller"); }
     }
-
-    function clearInputs() {
+    function clearAll() {
       document.getElementById("textInput").value = "";
       document.getElementById("imageInput").value = "";
       document.getElementById("resultCard").classList.add("hidden");
     }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+    function toB64(f) {
+      return new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(f);
       });
     }
-
-    async function callGeminiAPI(apiKey, modelName, parts) {
-      const h1 = "https://";
-      const h2 = "https://googleapis.com";
-      const h3 = "/v1beta/models/";
-      const url = h1 + h2 + h3 + modelName + ":generateContent?key=" + encodeURIComponent(apiKey);
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
+    async function askApi(key, model, parts) {
+      const host = ["https://", "generativelanguage", "about:sanitized"].join("");
+      const res = await fetch(host + model + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] })
       });
-      const data = await response.json();
+      const data = await res.json();
       if (data.error) throw new Error(data.error.message);
       return data.candidates[0].content.parts[0].text;
     }
-
     async function runSandi() {
-      const rawSaved = localStorage.getItem("gemini_api_key") || "";
-      const apiKey = rawSaved.replace(/[^\x21-\x7E]/g, "");
-      if (!apiKey) {
-        document.getElementById("keyCard").classList.remove("hidden");
-        return alert("احفظ مفتاح Gemini API الفوق أولاً!");
-      }
-
-      const fileInput = document.getElementById("imageInput");
-      const textVal = document.getElementById("textInput").value.trim();
-      const btn = document.getElementById("analyzeBtn");
-      const resultCard = document.getElementById("resultCard");
-      const outputText = document.getElementById("outputText");
-      const copyBtn = document.getElementById("copyBtn");
-
-      if (!fileInput.files.length && !textVal) {
-        return alert("اختار صورة أو اكتب نص باش نخدمو عليه!");
-      }
-
-      btn.disabled = true;
-      btn.innerText = "⏳ جاري التنفيذ بأقصى قوة...";
-      resultCard.classList.remove("hidden");
-      copyBtn.classList.add("hidden");
-      outputText.innerText = "لحظة بركة يا صاحبي...";
-
-      const parts = [{ text: skillPrompts[currentSkill] }];
-      if (textVal) parts.push({ text: "المحتوى:\n" + textVal });
-
-      if (fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const base64Data = await fileToBase64(file);
-        parts.push({
-          inline_data: { mime_type: file.type, data: base64Data }
-        });
-      }
-
+      const key = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
+      if (!key) { document.getElementById("keyCard").classList.remove("hidden"); return alert("حط المفتاح الفوق!"); }
+      const f = document.getElementById("imageInput"), txt = document.getElementById("textInput").value.trim();
+      if (!f.files.length && !txt) return alert("اختار صورة أو اكتب نص!");
+      const btn = document.getElementById("analyzeBtn"), out = document.getElementById("outputText"), cp = document.getElementById("copyBtn");
+      btn.disabled = true; btn.innerText = "⏳ جاري التنفيذ...";
+      document.getElementById("resultCard").classList.remove("hidden"); cp.classList.add("hidden"); out.innerText = "لحظة يا صاحبي...";
+      const parts = [{ text: prompts[currentSkill] }];
+      if (txt) parts.push({ text: txt });
+      if (f.files.length > 0) parts.push({ inline_data: { mime_type: f.files[0].type, data: await toB64(f.files[0]) } });
       try {
-        let fullReply;
-        try {
-          fullReply = await callGeminiAPI(apiKey, "gemini-2.5-flash", parts);
-        } catch (primaryErr) {
-          fullReply = await callGeminiAPI(apiKey, "gemini-2.0-flash", parts);
-        }
-
-        const match = fullReply.match(/\[\[(.*?)\]\]/s);
+        let rep;
+        try { rep = await askApi(key, "gemini-2.5-flash", parts); }
+        catch (e) { rep = await askApi(key, "gemini-2.0-flash", parts); }
+        const m = rep.match(/\[\[(.*?)\]\]/s);
+        extracted = m ? m[1].trim() : "";
+        out.innerText = rep.replace(/\[\[|\]\]/g, "");
+        if (extracted) cp.classList.remove("hidden");
+      } catch (err) { out.innerText = "❌ خطأ: " + err.message; }
+      finally { btn.disabled = false; btn.innerText = "⚡ نفّذ المهارة الآن"; }
+    }
+    function copyOut() {
+      if (!extracted) return;
+      navigator.clipboard.writeText(extracted);
+      alert("✅ تم النسخ!");
+    }
+  </script>
+</body>
+</html>
