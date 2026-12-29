@@ -145,7 +145,8 @@
     }
 
     async function callGeminiAPI(apiKey, modelName, parts) {
-      const url = `https://googleapis.com{modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const base = "https://googleapis.com";
+      const url = base + modelName + ":generateContent?key=" + encodeURIComponent(apiKey);
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
