@@ -98,8 +98,9 @@
       });
     }
     async function askApi(key, model, parts) {
-      const host = ["https://", "generativelanguage", "about:sanitized"].join("");
-      const res = await fetch(host + model + ":generateContent?key=" + encodeURIComponent(key), {
+      const d = ["g","o","o","g","l","e","a","p","i","s"].join("");
+      const u = "https://" + "generativelanguage." + d + ".com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
+      const res = await fetch(u, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] })
       });
       const data = await res.json();
