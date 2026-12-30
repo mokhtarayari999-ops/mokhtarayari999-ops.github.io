@@ -59,10 +59,10 @@
   <script>
     var ext = "", cur = "reply", O = "===START===", C = "===END===";
     var pr = {
-      reply: "حلل وترجم بالدارجة التونسية ثم ضع الرد الانجليزي فقط بين " + O + " و " + C,
-      post: "اكتب بوست تسويقي بالانجليزية لتطبيقات مختار العياري (19$ على Gumroad) واشرح بالدارجة أولاً ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
-      code: "اشرح المشكل بالدارجة باختصار ثم ضع الكود الكامل النظيف فقط بين " + O + " و " + C,
-      gumroad: "اكتب صفحة بيع بالانجليزية لمنتج بـ 19$ على Gumroad واشرح بالدارجة أولاً ثم ضع الصفحة الانجليزية فقط بين " + O + " و " + C
+      reply: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بترجمة وشرح المحتوى بالدارجة التونسية، ثم ضع الرد الانجليزي المقترح فقط بين " + O + " و " + C,
+      post: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad)، ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
+      code: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح المشكل بالدارجة التونسية مباشرة وباختصار، ثم ضع الكود الكامل النظيف فقط بين " + O + " و " + C,
+      gumroad: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح استراتيجية البيع بالدارجة التونسية مباشرة لمنتج بـ 19$ على Gumroad، ثم ضع صفحة البيع الانجليزية فقط بين " + O + " و " + C
     };
     function msg(t) { document.getElementById("rCard").classList.remove("hidden"); document.getElementById("out").innerText = t; }
     var sk = localStorage.getItem("gemini_api_key");
@@ -81,32 +81,45 @@
     });
     document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
     document.getElementById("cBtn").onclick = function() { document.getElementById("tIn").value = ""; document.getElementById("imgIn").value = ""; document.getElementById("rCard").classList.add("hidden"); };
-    function toB64(f) { return new Promise(function(r) { var rd = new FileReader(); rd.onload = function() { r(rd.result.split(",").at(1)); }; rd.readAsDataURL(f); }); }
+    function toB64(f) {
+      return new Promise(function(resolve) {
+        var rd = new FileReader();
+        rd.onload = function() {
+          var base64Data = rd.result.split(",")[1];
+          resolve(base64Data);
+        };
+        rd.readAsDataURL(f);
+      });
+    }
     document.getElementById("runBtn").onclick = async function() {
       var k = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
       if (!k) { document.getElementById("kCard").classList.remove("hidden"); return msg("⚠️ أدخل المفتاح أولاً."); }
       var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim();
       if (!f.files.length && !t) return msg("⚠️ اكتب نصاً أو أرفق صورة.");
-      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري البحث عن أسرع سيرفر متاح...");
-      var p = new Array({ text: pr[cur] }); if (t) p.push({ text: t });
-      if (f.files.length) { var fo = f.files.item(0); p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
+      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري الاتصال بأسرع سيرفر...");
+      var p = [{ text: pr[cur] }]; if (t) p.push({ text: t });
+      if (f.files.length) { var fo = f.files[0]; p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
       try {
         var h = ["generativelanguage", "googleapis", "com"].join(".");
         var mr = await fetch("https://" + h + "/v1beta/models?key=" + encodeURIComponent(k));
         var md = await mr.json();
         if (md.error) throw new Error(md.error.message);
-        var list = (md.models || new Array()).filter(function(m) {
+        var all = (md.models || []).filter(function(m) {
           return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf("generateContent") !== -1 &&
-            m.name.indexOf("tts") === -1 && m.name.indexOf("audio") === -1 && m.name.indexOf("image") === -1 && m.name.indexOf("embedding") === -1;
+            m.name.indexOf("tts") === -1 && m.name.indexOf("audio") === -1 && m.name.indexOf("image") === -1 &&
+            m.name.indexOf("embedding") === -1 && m.name.indexOf("thinking") === -1 && m.name.indexOf("2.5") === -1;
         }).map(function(m) { return m.name; });
+        var flash = all.filter(function(n) { return n.indexOf("flash") !== -1; });
+        var rest = all.filter(function(n) { return n.indexOf("flash") === -1; });
+        var list = flash.concat(rest);
         var rep = "", lastErr = "";
         for (var i = 0; i < list.length; i++) {
-          var r = await fetch("https://" + h + "/v1beta/" + list.at(i) + ":generateContent?key=" + encodeURIComponent(k), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: new Array({ parts: p }) })
+          var r = await fetch("https://" + h + "/v1beta/" + list[i] + ":generateContent?key=" + encodeURIComponent(k), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: p }] })
           });
           var d = await r.json();
           if (d.error) { lastErr = d.error.message; continue; }
-          rep = d.candidates.at(0).content.parts.at(0).text;
+          rep = d.candidates[0].content.parts[0].text;
           break;
         }
         if (!rep) throw new Error(lastErr || "كل السيرفرات مشغولة حالياً");
