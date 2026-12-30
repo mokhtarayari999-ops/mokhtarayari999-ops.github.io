@@ -65,10 +65,10 @@
   <script>
     var ext = "", cur = "reply", O = "===START===", C = "===END===";
     var pr = {
-      reply: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بترجمة وشرح المحتوى بالدارجة التونسية، ثم ضع الرد الانجليزي المقترح فقط بين " + O + " و " + C,
-      post: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad)، ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
-      code: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح المشكل بالدارجة التونسية مباشرة وباختصار، ثم ضع الكود الكامل النظيف فقط بين " + O + " و " + C,
-      gumroad: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح استراتيجية البيع بالدارجة التونسية مباشرة لمنتج بـ 19$ على Gumroad، ثم ضع صفحة البيع الانجليزية فقط بين " + O + " و " + C
+      reply: "أجب بالدارجة التونسية حصراً. ترجم واشرح المحتوى بالدارجة التونسية ثم ضع الرد الانجليزي فقط بين " + O + " و " + C,
+      post: "أجب بالدارجة التونسية حصراً. اشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad) ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
+      code: "أجب بالدارجة التونسية حصراً. اشرح المشكل بالدارجة التونسية باختصار ثم ضع الكود الكامل النظيف فقط بين " + O + " و " + C,
+      gumroad: "أجب بالدارجة التونسية حصراً. اشرح استراتيجية البيع بالدارجة التونسية لمنتج بـ 19$ على Gumroad ثم ضع صفحة البيع الانجليزية فقط بين " + O + " و " + C
     };
     function msg(t) { document.getElementById("rCard").classList.remove("hidden"); document.getElementById("out").innerText = t; }
     var sk = localStorage.getItem("gemini_api_key");
@@ -89,10 +89,9 @@
       msg("🧠 جاري تحميل ذاكرتك...");
       try {
         var r = await fetch("memory.html?t=" + Date.now());
-        var html = await r.text();
-        var doc = new DOMParser().parseFromString(html, "text/html");
+        var doc = new DOMParser().parseFromString(await r.text(), "text/html");
         document.getElementById("tIn").value = "بناءً على بيانات مشروعي:\n" + doc.body.innerText.trim().slice(0, 2500) + "\n\nالمطلوب: ";
-        msg("✅ تم تحميل ذاكرتك في المربع! اكتب طلبك في الآخر واضغط تشغيل.");
+        msg("✅ تم تحميل ذاكرتك! اكتب طلبك واضغط تشغيل.");
       } catch (e) { msg("⚠️ تعذر تحميل الذاكرة."); }
     };
     document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
@@ -116,8 +115,7 @@
             m.name.indexOf("tts") === -1 && m.name.indexOf("audio") === -1 && m.name.indexOf("image") === -1 &&
             m.name.indexOf("embedding") === -1 && m.name.indexOf("thinking") === -1 && m.name.indexOf("2.5") === -1;
         }).map(function(m) { return m.name; });
-        var flash = all.filter(function(n) { return n.indexOf("flash") !== -1; });
-        var list = flash.concat(all.filter(function(n) { return n.indexOf("flash") === -1; }));
+        var list = all.filter(function(n) { return n.indexOf("flash") !== -1; }).concat(all.filter(function(n) { return n.indexOf("flash") === -1; }));
         var rep = "", lastErr = "";
         for (var i = 0; i < list.length; i++) {
           var r = await fetch("https://" + h + "/v1beta/" + list.at(i) + ":generateContent?key=" + encodeURIComponent(k), {
@@ -137,3 +135,4 @@
       } catch (err) { msg("❌ خطأ: " + err.message); }
       finally { b.disabled = false; b.innerText = "⚡ تشغيل الذكاء الاصطناعي"; }
     };
+    document.getElementById("cpBtn").onclick = function() { if (ext) { navigator.clipboard.writeText(ext); msg("✅ تم النسخ!"); } };
