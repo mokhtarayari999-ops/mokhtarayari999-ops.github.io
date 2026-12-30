@@ -14,6 +14,12 @@ var prompts = {
   prompt: "أنت مهندس أوامر ذكاء اصطناعي (Prompt Engineer). حوّل فكرة المستخدم إلى Mega-Prompt احترافي ومفصل باللغة الانجليزية. اشرح الفائدة بالدارجة التونسية أولاً ثم ضع البرومبت الكامل بين " + OPEN_TAG + " و " + CLOSE_TAG + " هكذا: " + OPEN_TAG + "Mega Prompt" + CLOSE_TAG
 };
 
+function notify(msg) {
+  document.getElementById("resultCard").classList.remove("hidden");
+  document.getElementById("codeBoxSection").classList.add("hidden");
+  document.getElementById("outputText").innerText = msg;
+}
+
 window.addEventListener("DOMContentLoaded", function() {
   var k = localStorage.getItem("gemini_api_key");
   if (k) {
@@ -34,11 +40,14 @@ function setSkill(s, el) {
 
 function saveKey() {
   var k = document.getElementById("apiKeyInput").value.replace(/[^\x21-\x7E]/g, "");
-  if (!k) return alert("حط المفتاح أولاً!");
+  if (!k) {
+    notify("⚠️ الخانة فارغة! الصق مفتاح AIzaSy أولاً.");
+    return;
+  }
   localStorage.setItem("gemini_api_key", k);
   modelList = new Array();
   document.getElementById("keyCard").classList.add("hidden");
-  alert("✅ تم الحفظ بنجاح!");
+  notify("✅ تم حفظ المفتاح بنجاح! اكتب أمرك واضغط نفّذ المهارة الآن.");
 }
 
 function previewImg(input) {
@@ -61,13 +70,16 @@ async function pasteTxt() {
   try {
     document.getElementById("textInput").value = await navigator.clipboard.readText();
   } catch (e) {
-    alert("اضغط مطولاً داخل المربع واعمل Coller");
+    notify("⚠️ المتصفح منع اللصق التلقائي، اضغط مطولاً داخل المربع واعمل Coller.");
   }
 }
 
 function toggleVoice() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert("متصفحك لا يدعم الإدخال الصوتي.");
+  if (!SR) {
+    notify("⚠️ متصفحك لا يدعم الإدخال الصوتي.");
+    return;
+  }
   var btn = document.getElementById("micBtn");
   if (recognition) {
     recognition.stop();
@@ -181,11 +193,15 @@ async function runSandi() {
   var key = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
   if (!key) {
     document.getElementById("keyCard").classList.remove("hidden");
-    return alert("حط المفتاح الفوق واضغط حفظ!");
+    notify("⚠️ حط مفتاح Gemini API في الخانة الفوق واضغط (حفظ وإخفاء) أولاً!");
+    return;
   }
   var f = document.getElementById("imageInput");
   var txt = document.getElementById("textInput").value.trim();
-  if (!f.files.length && !txt) return alert("اختار صورة أو اكتب نص!");
+  if (!f.files.length && !txt) {
+    notify("⚠️ اختار صورة أو اكتب نص في المربع أولاً!");
+    return;
+  }
 
   var btn = document.getElementById("analyzeBtn");
   var out = document.getElementById("outputText");
@@ -233,14 +249,3 @@ async function runSandi() {
     if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
       extracted = rep.slice(startIdx + 2, endIdx).trim();
       out.innerText = (rep.slice(0, startIdx) + rep.slice(endIdx + 2)).trim();
-      document.getElementById("extractedBox").innerText = extracted;
-      boxSec.classList.remove("hidden");
-    } else {
-      extracted = "";
-      out.innerText = rep;
-    }
-    saveToHistory(currentSkill, out.innerText, extracted);
-  } catch (err) {
-    out.innerText = "❌ خطأ: " + err.message;
-  } finally {
-    btn.disabled = false;
