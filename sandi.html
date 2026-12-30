@@ -6,233 +6,106 @@
   <title>Sandi AI Pro</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body {
-      background: #05070e;
-      background-image: radial-gradient(circle at 50% 0%, #172554, #05070e 60%);
-      color: #f8fafc;
-      margin: 0;
-      padding-bottom: 40px;
-      min-height: 100vh;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      background: rgba(5, 7, 14, 0.9);
-      border-bottom: 1px solid #1e293b;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
-    }
-    .brand h1 { margin: 0; font-size: 16px; }
-    .pill { font-size: 11px; color: #34d399; }
-    .icon-btn {
-      background: #1e293b; border: 1px solid #334155;
-      color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 12px;
-    }
-    .wrap { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .card {
-      background: rgba(17, 24, 39, 0.85);
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .title { font-size: 11px; color: #94a3b8; font-weight: bold; margin-bottom: 10px; }
+    body { background: radial-gradient(circle at top, #172554, #05070e 60%); color: #f8fafc; margin: 0; padding: 14px; min-height: 100vh; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    .badge { background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 4px 9px; border-radius: 8px; margin-left: 6px; }
+    .btn-sm { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+    .card { background: rgba(17,24,39,0.9); border: 1px solid #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .skill {
-      background: #0f172a; border: 1px solid #1e293b;
-      border-radius: 12px; padding: 10px; text-align: right; color: #fff;
-    }
-    .skill span { display: block; }
-    .s-tit { font-size: 13px; font-weight: bold; }
-    .s-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .skill.active { background: #0c4a6e; border-color: #38bdf8; }
-    .drop {
-      border: 1px dashed #334155; border-radius: 12px;
-      padding: 10px; text-align: center; margin-top: 12px;
-      font-size: 12px; color: #94a3b8;
-    }
+    .sk { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; text-align: right; color: #fff; font-weight: bold; font-size: 13px; }
+    .sk.active { background: #0c4a6e; border-color: #38bdf8; }
     .bar { display: flex; gap: 8px; margin-top: 10px; }
-    .tbtn {
-      flex: 1; background: #1e293b; border: 1px solid #334155;
-      color: #fff; padding: 8px; border-radius: 10px; font-size: 12px;
-    }
-    .tbtn.rec { background: #7f1d1d; border-color: #ef4444; }
-    input, textarea {
-      width: 100%; background: #020617; border: 1px solid #334155;
-      color: #fff; border-radius: 12px; padding: 12px;
-      font-size: 14px; margin-top: 8px;
-    }
-    .cta {
-      width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff; border: none; border-radius: 12px; padding: 13px;
-      font-size: 14px; font-weight: bold; margin-top: 12px;
-    }
-    .res-txt { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
-    .term {
-      margin-top: 14px; background: #020617;
-      border: 1px solid #10b981; border-radius: 12px; overflow: hidden;
-    }
-    .tbar {
-      background: #064e3b; padding: 8px 12px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .cpill {
-      background: #10b981; color: #022c22; border: none;
-      padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: bold;
-    }
-    .tcode {
-      padding: 12px; direction: ltr; text-align: left;
-      font-family: monospace; font-size: 13px; color: #a7f3d0;
-      white-space: pre-wrap; max-height: 280px; overflow-y: auto;
-    }
+    .tbtn { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 10px; font-size: 12px; }
+    input, textarea { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 11px; font-size: 14px; margin-top: 8px; }
+    .cta { width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: bold; margin-top: 10px; }
+    .res { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
+    .term { margin-top: 12px; background: #020617; border: 1px solid #10b981; border-radius: 12px; padding: 10px; }
+    .cpill { width: 100%; background: #10b981; color: #022c22; border: none; padding: 8px; border-radius: 8px; font-weight: bold; margin-top: 8px; }
+    .tcode { direction: ltr; text-align: left; font-family: monospace; font-size: 13px; color: #a7f3d0; white-space: pre-wrap; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">
-      <div class="badge">⚡</div>
-      <div><h1>Sandi AI Pro</h1><div class="pill">● Gemini 3.5 Engine</div></div>
-    </div>
-    <button type="button" class="icon-btn" id="keyToggleBtn">🔑 API Key</button>
+  <div class="top">
+    <div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● 3.5</small></div>
+    <button type="button" class="btn-sm" id="kTog">🔑 المفتاح</button>
   </div>
-  <div class="wrap">
-    <div class="card" id="keyCard">
-      <div class="title">🔐 إعدادات الاتصال السحابي</div>
-      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
-      <button type="button" class="cta" id="saveKeyBtn">حفظ المفتاح</button>
+  <div class="card" id="kCard">
+    <input type="password" id="kIn" placeholder="AIzaSy..." />
+    <button type="button" class="cta" id="kSave">حفظ المفتاح</button>
+  </div>
+  <div class="card">
+    <div class="grid">
+      <button type="button" class="sk active" data-s="reply">💬 ترجمة ورد X/Reddit</button>
+      <button type="button" class="sk" data-s="post">🚀 بوست بيع 19$</button>
+      <button type="button" class="sk" data-s="code">💻 تصليح كود</button>
+      <button type="button" class="sk" data-s="gumroad">🏷️ وصف Gumroad</button>
     </div>
-    <div class="card">
-      <div class="title">🎯 اختر وضع الذكاء الاصطناعي</div>
-      <div class="grid">
-        <button type="button" class="skill active" data-skill="reply">
-          <span class="s-tit">💬 ترجمة ورد احترافي</span>
-          <span class="s-sub">تحليل X و Reddit بالدارجة</span>
-        </button>
-        <button type="button" class="skill" data-skill="post">
-          <span class="s-tit">🚀 بوست بيع فيروسي</span>
-          <span class="s-sub">تسويق تطبيقات 19$</span>
-        </button>
-        <button type="button" class="skill" data-skill="code">
-          <span class="s-tit">💻 مهندس كود نظيف</span>
-          <span class="s-sub">إصلاح وبناء Capacitor</span>
-        </button>
-        <button type="button" class="skill" data-skill="gumroad">
-          <span class="s-tit">🏷️ صفحة بيع Gumroad</span>
-          <span class="s-sub">وصف إنجليزي عالي التحويل</span>
-        </button>
-      </div>
-      <input type="file" id="imageInput" accept="image/*" class="hidden" />
-      <div class="drop" id="uploadTrigger">
-        <span id="fileLabel">📸 اضغط لإرفاق صورة (اختياري)</span>
-      </div>
-      <div class="bar">
-        <button type="button" class="tbtn" id="pasteBtn">📋 لصق</button>
-        <button type="button" class="tbtn" id="micBtn">🎤 صوت</button>
-        <button type="button" class="tbtn" id="clearBtn">🗑️ مسح</button>
-      </div>
-      <textarea id="textInput" rows="3" placeholder="اكتب فكرتك هنا..."></textarea>
-      <button type="button" class="cta" id="analyzeBtn">⚡ تشغيل الذكاء الاصطناعي</button>
+    <input type="file" id="imgIn" accept="image/*" />
+    <div class="bar">
+      <button type="button" class="tbtn" id="pBtn">📋 لصق</button>
+      <button type="button" class="tbtn" id="cBtn">🗑️ مسح</button>
     </div>
-    <div class="card hidden" id="resultCard">
-      <div class="title">✨ النتيجة والتحليل</div>
-      <div class="res-txt" id="outputText"></div>
-      <div class="term hidden" id="codeBoxSection">
-        <div class="tbar">
-          <span style="font-size:11px;color:#a7f3d0;">READY TO COPY</span>
-          <button type="button" class="cpill" id="copyBtn">📋 نسخ الآن</button>
-        </div>
-        <div class="tcode" id="extractedBox"></div>
-      </div>
+    <textarea id="tIn" rows="3" placeholder="اكتب فكرتك بالدارجة أو الصق النص هنا..."></textarea>
+    <button type="button" class="cta" id="runBtn">⚡ تشغيل الذكاء الاصطناعي</button>
+  </div>
+  <div class="card hidden" id="rCard">
+    <div class="res" id="out"></div>
+    <div class="term hidden" id="boxSec">
+      <div class="tcode" id="exBox"></div>
+      <button type="button" class="cpill" id="cpBtn">📋 نسخ الكود / النص الجاهز</button>
     </div>
   </div>
   <script>
-    var extracted = "", currentSkill = "reply", rec = null;
-    var O = String.fromCharCode(91, 91), C = String.fromCharCode(93, 93);
-    var prompts = {
-      reply: "حلل وترجم بالدارجة ثم ضع الرد الانجليزي بين " + O + " و " + C,
+    var ext = "", cur = "reply", O = String.fromCharCode(91, 91), C = String.fromCharCode(93, 93);
+    var pr = {
+      reply: "حلل وترجم بالدارجة التونسية ثم ضع الرد الانجليزي بين " + O + " و " + C,
       post: "اكتب بوست تسويقي بالانجليزية لتطبيقات مختار العياري (19$ على Gumroad) واشرح بالدارجة أولاً ثم ضع البوست بين " + O + " و " + C,
       code: "اشرح المشكل بالدارجة باختصار ثم ضع الكود الكامل النظيف بين " + O + " و " + C,
       gumroad: "اكتب صفحة بيع بالانجليزية لمنتج بـ 19$ على Gumroad واشرح بالدارجة أولاً ثم ضع الصفحة بين " + O + " و " + C
     };
-    function msg(t) {
-      document.getElementById("resultCard").classList.remove("hidden");
-      document.getElementById("outputText").innerText = t;
-    }
+    function msg(t) { document.getElementById("rCard").classList.remove("hidden"); document.getElementById("out").innerText = t; }
     var sk = localStorage.getItem("gemini_api_key");
-    if (sk) {
-      document.getElementById("apiKeyInput").value = sk;
-      document.getElementById("keyCard").classList.add("hidden");
-    }
-    document.getElementById("keyToggleBtn").onclick = function() {
-      document.getElementById("keyCard").classList.toggle("hidden");
+    if (sk) { document.getElementById("kIn").value = sk; document.getElementById("kCard").classList.add("hidden"); }
+    document.getElementById("kTog").onclick = function() { document.getElementById("kCard").classList.toggle("hidden"); };
+    document.getElementById("kSave").onclick = function() {
+      var k = document.getElementById("kIn").value.replace(/[^\x21-\x7E]/g, "");
+      if (!k) return msg("⚠️ الصق المفتاح أولاً.");
+      localStorage.setItem("gemini_api_key", k); document.getElementById("kCard").classList.add("hidden"); msg("✅ تم الحفظ.");
     };
-    document.getElementById("saveKeyBtn").onclick = function() {
-      var k = document.getElementById("apiKeyInput").value.replace(/[^\x21-\x7E]/g, "");
-      if (!k) return msg("⚠️ الرجاء لصق المفتاح أولاً.");
-      localStorage.setItem("gemini_api_key", k);
-      document.getElementById("keyCard").classList.add("hidden");
-      msg("✅ تم تأمين المفتاح بنجاح.");
-    };
-    document.querySelectorAll(".skill").forEach(function(b) {
+    document.querySelectorAll(".sk").forEach(function(b) {
       b.onclick = function() {
-        document.querySelectorAll(".skill").forEach(function(x) {
-          x.classList.remove("active");
-        });
-        b.classList.add("active");
-        currentSkill = b.getAttribute("data-skill");
+        document.querySelectorAll(".sk").forEach(function(x) { x.classList.remove("active"); });
+        b.classList.add("active"); cur = b.getAttribute("data-s");
       };
     });
-    document.getElementById("uploadTrigger").onclick = function() {
-      document.getElementById("imageInput").click();
-    };
-    document.getElementById("imageInput").onchange = function() {
-      var f = this.files;
-      document.getElementById("fileLabel").innerText = f.length ? "✅ تم إرفاق: " + f.item(0).name : "📸 اضغط لإرفاق صورة (اختياري)";
-    };
-    document.getElementById("pasteBtn").onclick = async function() {
+    document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
+    document.getElementById("cBtn").onclick = function() { document.getElementById("tIn").value = ""; document.getElementById("imgIn").value = ""; document.getElementById("rCard").classList.add("hidden"); };
+    function toB64(f) { return new Promise(function(r) { var rd = new FileReader(); rd.onload = function() { r(rd.result.split(",").at(1)); }; rd.readAsDataURL(f); }); }
+    document.getElementById("runBtn").onclick = async function() {
+      var k = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
+      if (!k) { document.getElementById("kCard").classList.remove("hidden"); return msg("⚠️ أدخل المفتاح أولاً."); }
+      var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim();
+      if (!f.files.length && !t) return msg("⚠️ اكتب نصاً أو أرفق صورة.");
+      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري الاتصال...");
+      var p = new Array({ text: pr[cur] }); if (t) p.push({ text: t });
+      if (f.files.length) { var fo = f.files.item(0); p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
       try {
-        document.getElementById("textInput").value = await navigator.clipboard.readText();
-      } catch (e) {
-        msg("⚠️ اضغط مطولاً واختر Coller.");
-      }
+        var h = ["generativelanguage", "googleapis", "com"].join(".");
+        var r = await fetch("https://" + h + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(k), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: new Array({ parts: p }) })
+        });
+        var d = await r.json();
+        if (d.error) throw new Error(d.error.message);
+        var rep = d.candidates.at(0).content.parts.at(0).text, s = rep.indexOf(O), e = rep.lastIndexOf(C);
+        if (s !== -1 && e > s) {
+          ext = rep.slice(s + 2, e).trim(); msg((rep.slice(0, s) + rep.slice(e + 2)).trim());
+          document.getElementById("exBox").innerText = ext; document.getElementById("boxSec").classList.remove("hidden");
+        } else { ext = ""; msg(rep); }
+      } catch (err) { msg("❌ خطأ: " + err.message); }
+      finally { b.disabled = false; b.innerText = "⚡ تشغيل الذكاء الاصطناعي"; }
     };
-    document.getElementById("clearBtn").onclick = function() {
-      document.getElementById("textInput").value = "";
-      document.getElementById("imageInput").value = "";
-      document.getElementById("fileLabel").innerText = "📸 اضغط لإرفاق صورة (اختياري)";
-      document.getElementById("resultCard").classList.add("hidden");
-    };
-    document.getElementById("micBtn").onclick = function() {
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return msg("⚠️ الصوت غير مدعوم.");
-      var btn = this;
-      if (rec) {
-        rec.stop(); rec = null; btn.classList.remove("rec"); return;
-      }
-      rec = new SR(); rec.lang = "ar-TN"; btn.classList.add("rec");
-      rec.onresult = function(e) {
-        document.getElementById("textInput").value += " " + e.results.item(0).item(0).transcript;
-      };
-      rec.onend = function() { rec = null; btn.classList.remove("rec"); };
-      rec.start();
-    };
-    function toB64(f) {
-      return new Promise(function(res) {
-        var r = new FileReader();
-        r.onload = function() { res(r.result.split(",").at(1)); };
-        r.readAsDataURL(f);
-      });
-    }
-    async function callModel(host, modelName, key, parts) {
-      var url = "https://" + host + "/v1beta/" + modelName + ":generateContent?key=" + encodeURIComponent(key);
-      var res = await fetch(url, {
+    document.getElementById("cpBtn").onclick = function() { if (ext) { navigator.clipboard.writeText(ext); msg("✅ تم النسخ!"); } };
+  </script>
+</body>
+</html>
