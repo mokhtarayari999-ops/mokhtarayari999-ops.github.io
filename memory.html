@@ -19,12 +19,20 @@
       border-bottom: 1px solid #30363d;
       padding-bottom: 8px;
     }
-    ul, ol {
-      padding-right: 20px;
+    .alert-box {
+      background-color: #161b22;
+      border: 1px solid #f85149;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 16px 0;
     }
-    li {
-      margin-bottom: 8px;
+    .alert-box h2 {
+      color: #ff7b72;
+      border-bottom: none;
+      margin-top: 0;
     }
+    ul, ol { padding-right: 20px; }
+    li { margin-bottom: 8px; }
     code {
       background-color: #161b22;
       padding: 2px 6px;
@@ -36,6 +44,18 @@
 <body>
 
   <h1>MOKHTAR AYARI STUDIO - LIVE PROJECT MEMORY</h1>
+
+  <div class="alert-box">
+    <h2>🚨 ميثاق البرمجة الصارم (Strict Zero-Error Coding Protocol)</h2>
+    <p><strong>تنبيه إلزامي للذكاء الاصطناعي:</strong> المستخدم يبرمج ويرفع الأكواد من الهاتف، وأي خطأ برمجي مرفوض تماماً. يجب الالتزام حرفياً بالقواعد التالية في كل كود:</p>
+    <ol>
+      <li><strong>كود كامل 100% ومغلق الوسوم:</strong> يُمنع منعاً باتاً اختصار الأكواد أو تقسيمها أو ترك وسوم غير مغلقة. كل كود HTML يجب أن يبدأ بـ <code>&lt;!DOCTYPE html&gt;</code> وينتهي بـ <code>&lt;/html&gt;</code> داخل صندوق نسخ واحد (Code Box) ومفحوص نحوياً قبل الإرسال.</li>
+      <li><strong>ملف واحد مدمج (Single-File Architecture):</strong> دمج HTML و CSS و JS في ملف واحد دائماً لتجنب مشاكل المسارات أو الكاش على GitHub Pages.</li>
+      <li><strong>تحديث موديلات Gemini API:</strong> استخدام <code>models/gemini-3.5-flash-lite</code> مع جلب قائمة <code>models</code> ديناميكياً وتجنب الموديلات المتقاعدة مثل <code>2.5</code>.</li>
+      <li><strong>حظر <code>alert()</code> في الموبايل:</strong> يُمنع استخدام نوافذ <code>alert()</code> المنبثقة لأن متصفح الهاتف يحظرها؛ تُعرض كل التنبيهات داخل واجهة التطبيق مباشرة.</li>
+      <li><strong>حماية الأقواس والروابط:</strong> تجنب التعبيرات التي قد تتلف أثناء النسخ واستخدام دوال آمنة مثل <code>.at(0)</code> و <code>.item(0)</code>.</li>
+    </ol>
+  </div>
 
   <h2>1. الهوية وقواعد العمل (Persona & Golden Rules)</h2>
   <ul>
@@ -50,6 +70,7 @@
     <li><strong>GitHub:</strong> mokhtarayari999-ops</li>
     <li><strong>الموقع الرسمي:</strong> https://github.io</li>
     <li><strong>الأداة السرية:</strong> https://github.io</li>
+    <li><strong>ملف الذاكرة الحية:</strong> https://github.io</li>
     <li><strong>متجر Gumroad:</strong> https://gumroad.com (سعر كل منتج 19$)</li>
     <li><strong>حساب X:</strong> @mokhtarhyx</li>
     <li><strong>حساب Reddit:</strong> u/mokhtarDev99</li>
@@ -64,14 +85,14 @@
 
   <h2>4. آخر وضعية تقنية ومالية (تحديث: 30 ديسمبر 2026)</h2>
   <ul>
+    <li><strong>تطبيق Sandi AI Pro:</strong> مكتمل ويعمل بنجاح تام عبر <code>gemini-3.5-flash-lite</code> مع صندوق نسخ مستقل، إدخال صوتي، تحليل صور، و4 مهارات احترافية.</li>
     <li><strong>الحساب البنكي:</strong> مصرف الزيتونة طلب عقد عمل وراتب قار، فتم التوجه لفتح حساب استقبال دولارات أونلاين (Payoneer) لربطه بـ Gumroad وعمل Publish.</li>
-    <li><strong>تطبيق Sandi AI Pro:</strong> يحتوي حالياً على حفظ مفتاح Gemini API، 4 مهارات أساسية، ودعم الصور واللصق السريع (جاري استكمال التطويرات البرمجية عليه).</li>
   </ul>
 
   <h2>5. الخطوة القادمة (Next Action)</h2>
   <ul>
-    <li>استكمال ربط حساب الدفع على Gumroad وتفعيل المنتجات (Publish).</li>
-    <li>تحديث ملف <code>sandi.html</code> بآخر التحسينات البرمجية.</li>
+    <li>استكمال ربط حساب Payoneer على Gumroad وتفعيل المنتجات الثلاثة (Publish) بسعر 19$.</li>
+    <li>البدء في حملة التسويق عبر X و Reddit باستخدام Sandi AI Pro.</li>
   </ul>
 
 </body>
