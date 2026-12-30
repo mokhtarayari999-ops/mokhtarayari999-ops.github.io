@@ -133,13 +133,13 @@
     }
 
     function previewImg(input) {
-      if (input.files && input.files[0]) {
+      if (input.files && input.files.item(0)) {
         const reader = new FileReader();
         reader.onload = e => {
           document.getElementById("imgThumb").src = e.target.result;
           document.getElementById("previewWrap").style.display = "flex";
         };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(input.files.item(0));
       }
     }
 
@@ -163,7 +163,7 @@
       btn.classList.add("recording");
       recognition.onresult = e => {
         const t = document.getElementById("textInput");
-        t.value += (t.value ? " " : "") + e.results[0][0].transcript;
+        t.value += (t.value ? " " : "") + e.results.item(0).item(0).transcript;
       };
       recognition.onend = () => { btn.classList.remove("recording"); recognition = null; };
       recognition.start();
