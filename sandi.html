@@ -155,6 +155,16 @@
       });
     }
 
+    async function callModel(host, modelName, key, parts) {
+      var url = "https://" + host + "/v1beta/" + modelName + ":generateContent?key=" + encodeURIComponent(key);
+      var res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: new Array({ parts: parts }) })
+      });
+      return await res.json();
+    }
+
     document.getElementById("analyzeBtn").onclick = async function() {
       var key = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
       if (!key) {
@@ -169,7 +179,7 @@
       btn.disabled = true;
       btn.innerText = "⏳ جاري التنفيذ...";
       document.getElementById("codeBoxSection").classList.add("hidden");
-      msg("جاري الاتصال...");
+      msg("جاري الاتصال بأحدث موديل...");
 
       var parts = new Array({ text: prompts[currentSkill] });
       if (txt) parts.push({ text: txt });
@@ -180,13 +190,23 @@
 
       try {
         var host = ["generativelanguage", "googleapis", "com"].join(".");
-        var url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
-        var res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: new Array({ parts: parts }) })
-        });
-        var data = await res.json();
+        var data = await callModel(host, "models/gemini-3.5-flash-lite", key, parts);
+
+        if (data.error) {
+          var mRes = await fetch("https://" + host + "/v1beta/models?key=" + encodeURIComponent(key));
+          var mData = await mRes.json();
+          var list = (mData.models || []).filter(function(m) {
+            return m.supportedGenerationMethods &&
+              m.supportedGenerationMethods.indexOf("generateContent") !== -1 &&
+              m.name.indexOf("flash") !== -1 &&
+              m.name.indexOf("2.5") === -1;
+          });
+          for (var i = 0; i < list.length; i++) {
+            data = await callModel(host, list.at(i).name, key, parts);
+            if (!data.error) break;
+          }
+        }
+
         if (data.error) throw new Error(data.error.message);
 
         var rep = data.candidates.at(0).content.parts.at(0).text;
@@ -209,12 +229,3 @@
       }
     };
 
-    document.getElementById("copyBtn").onclick = function() {
-      if (extracted) {
-        navigator.clipboard.writeText(extracted);
-        msg("✅ تم النسخ!");
-      }
-    };
-  </script>
-</body>
-</html>
