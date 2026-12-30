@@ -30,13 +30,11 @@
     <h2>⚡ Sandi AI Pro</h2>
     <button type="button" class="gear-btn" id="keyToggleBtn">🔑 المفتاح</button>
   </div>
-
   <div class="card" id="keyCard">
     <label>🔑 مفتاح Gemini API:</label>
     <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
     <button type="button" class="btn btn-secondary" id="saveKeyBtn">حفظ وإخفاء</button>
   </div>
-
   <div class="card">
     <div class="skills-grid">
       <button type="button" class="skill-btn active" data-skill="reply">💬 ترجمة ورد X/Reddit</button>
@@ -44,19 +42,15 @@
       <button type="button" class="skill-btn" data-skill="code">💻 تصليح كود</button>
       <button type="button" class="skill-btn" data-skill="gumroad">🏷️ وصف Gumroad</button>
     </div>
-
     <input type="file" id="imageInput" accept="image/*" />
-
     <div style="display:flex; gap:6px; margin-top:8px;">
       <button type="button" class="btn btn-secondary" style="margin-top:0;" id="pasteBtn">📋 لصق</button>
       <button type="button" class="btn btn-secondary" style="margin-top:0;" id="micBtn">🎤 صوت</button>
       <button type="button" class="btn btn-secondary" style="margin-top:0;" id="clearBtn">🗑️ مسح</button>
     </div>
-
     <textarea id="textInput" rows="3" placeholder="اكتب أو الصق هنا..."></textarea>
     <button type="button" class="btn btn-primary" id="analyzeBtn">⚡ نفّذ المهارة الآن</button>
   </div>
-
   <div class="card hidden" id="resultCard">
     <div class="result-box" id="outputText"></div>
     <div id="codeBoxSection" class="hidden">
@@ -64,36 +58,27 @@
       <button type="button" class="btn btn-copy" id="copyBtn">📋 نسخ من الصندوق</button>
     </div>
   </div>
-
   <script>
-    var extracted = "";
-    var currentSkill = "reply";
-    var rec = null;
-    var O = String.fromCharCode(91, 91);
-    var C = String.fromCharCode(93, 93);
-
+    var extracted = "", currentSkill = "reply", rec = null;
+    var O = String.fromCharCode(91, 91), C = String.fromCharCode(93, 93);
     var prompts = {
       reply: "حلل وترجم بالدارجة التونسية ثم ضع الرد الانجليزي بين " + O + " و " + C,
       post: "اكتب بوست تسويقي بالانجليزية لتطبيقات مختار العياري (19$ على Gumroad) واشرح بالدارجة أولاً ثم ضع البوست بين " + O + " و " + C,
       code: "اشرح المشكل بالدارجة باختصار ثم ضع الكود الكامل النظيف بين " + O + " و " + C,
       gumroad: "اكتب صفحة بيع بالانجليزية لمنتج بـ 19$ على Gumroad واشرح بالدارجة أولاً ثم ضع الصفحة بين " + O + " و " + C
     };
-
     function msg(t) {
       document.getElementById("resultCard").classList.remove("hidden");
       document.getElementById("outputText").innerText = t;
     }
-
     var sk = localStorage.getItem("gemini_api_key");
     if (sk) {
       document.getElementById("apiKeyInput").value = sk;
       document.getElementById("keyCard").classList.add("hidden");
     }
-
     document.getElementById("keyToggleBtn").onclick = function() {
       document.getElementById("keyCard").classList.toggle("hidden");
     };
-
     document.getElementById("saveKeyBtn").onclick = function() {
       var k = document.getElementById("apiKeyInput").value.replace(/[^\x21-\x7E]/g, "");
       if (!k) return msg("⚠️ حط المفتاح أولاً!");
@@ -101,60 +86,39 @@
       document.getElementById("keyCard").classList.add("hidden");
       msg("✅ تم حفظ المفتاح!");
     };
-
     document.querySelectorAll(".skill-btn").forEach(function(b) {
       b.onclick = function() {
-        document.querySelectorAll(".skill-btn").forEach(function(x) {
-          x.classList.remove("active");
-        });
+        document.querySelectorAll(".skill-btn").forEach(function(x) { x.classList.remove("active"); });
         b.classList.add("active");
         currentSkill = b.getAttribute("data-skill");
       };
     });
-
     document.getElementById("pasteBtn").onclick = async function() {
-      try {
-        document.getElementById("textInput").value = await navigator.clipboard.readText();
-      } catch (e) {
-        msg("⚠️ اعمل Coller يدوياً");
-      }
+      try { document.getElementById("textInput").value = await navigator.clipboard.readText(); }
+      catch (e) { msg("⚠️ اعمل Coller يدوياً"); }
     };
-
     document.getElementById("clearBtn").onclick = function() {
       document.getElementById("textInput").value = "";
       document.getElementById("imageInput").value = "";
       document.getElementById("resultCard").classList.add("hidden");
     };
-
     document.getElementById("micBtn").onclick = function() {
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return msg("⚠️ الصوت غير مدعوم");
-      if (rec) {
-        rec.stop();
-        rec = null;
-        return;
-      }
+      if (rec) { rec.stop(); rec = null; return; }
       rec = new SR();
       rec.lang = "ar-TN";
-      rec.onresult = function(e) {
-        document.getElementById("textInput").value += " " + e.results.item(0).item(0).transcript;
-      };
-      rec.onend = function() {
-        rec = null;
-      };
+      rec.onresult = function(e) { document.getElementById("textInput").value += " " + e.results.item(0).item(0).transcript; };
+      rec.onend = function() { rec = null; };
       rec.start();
     };
-
     function toB64(f) {
       return new Promise(function(res) {
         var r = new FileReader();
-        r.onload = function() {
-          res(r.result.split(",").at(1));
-        };
+        r.onload = function() { res(r.result.split(",").at(1)); };
         r.readAsDataURL(f);
       });
     }
-
     async function callModel(host, modelName, key, parts) {
       var url = "https://" + host + "/v1beta/" + modelName + ":generateContent?key=" + encodeURIComponent(key);
       var res = await fetch(url, {
@@ -164,34 +128,25 @@
       });
       return await res.json();
     }
-
     document.getElementById("analyzeBtn").onclick = async function() {
       var key = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
-      if (!key) {
-        document.getElementById("keyCard").classList.remove("hidden");
-        return msg("⚠️ حط المفتاح واضغط حفظ!");
-      }
-      var f = document.getElementById("imageInput");
-      var txt = document.getElementById("textInput").value.trim();
+      if (!key) { document.getElementById("keyCard").classList.remove("hidden"); return msg("⚠️ حط المفتاح واضغط حفظ!"); }
+      var f = document.getElementById("imageInput"), txt = document.getElementById("textInput").value.trim();
       if (!f.files.length && !txt) return msg("⚠️ اكتب نص أو اختار صورة!");
-
       var btn = this;
       btn.disabled = true;
       btn.innerText = "⏳ جاري التنفيذ...";
       document.getElementById("codeBoxSection").classList.add("hidden");
       msg("جاري الاتصال بأحدث موديل...");
-
       var parts = new Array({ text: prompts[currentSkill] });
       if (txt) parts.push({ text: txt });
       if (f.files.length) {
         var fileObj = f.files.item(0);
         parts.push({ inline_data: { mime_type: fileObj.type, data: await toB64(fileObj) } });
       }
-
       try {
         var host = ["generativelanguage", "googleapis", "com"].join(".");
         var data = await callModel(host, "models/gemini-3.5-flash-lite", key, parts);
-
         if (data.error) {
           var mRes = await fetch("https://" + host + "/v1beta/models?key=" + encodeURIComponent(key));
           var mData = await mRes.json();
@@ -206,12 +161,9 @@
             if (!data.error) break;
           }
         }
-
         if (data.error) throw new Error(data.error.message);
-
         var rep = data.candidates.at(0).content.parts.at(0).text;
-        var s = rep.indexOf(O);
-        var e = rep.lastIndexOf(C);
+        var s = rep.indexOf(O), e = rep.lastIndexOf(C);
         if (s !== -1 && e > s) {
           extracted = rep.slice(s + 2, e).trim();
           msg((rep.slice(0, s) + rep.slice(e + 2)).trim());
@@ -228,4 +180,12 @@
         btn.innerText = "⚡ نفّذ المهارة الآن";
       }
     };
-
+    document.getElementById("copyBtn").onclick = function() {
+      if (extracted) {
+        navigator.clipboard.writeText(extracted);
+        msg("✅ تم النسخ!");
+      }
+    };
+  </script>
+</body>
+</html>
