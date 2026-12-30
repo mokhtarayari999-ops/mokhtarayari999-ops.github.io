@@ -20,9 +20,7 @@
     .cta { width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: bold; margin-top: 10px; }
     .res { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
     .term { margin-top: 12px; background: #020617; border: 1px solid #10b981; border-radius: 12px; padding: 10px; }
-    .act { display: flex; gap: 8px; margin-top: 8px; }
-    .cpill { flex: 2; background: #10b981; color: #022c22; border: none; padding: 8px; border-radius: 8px; font-weight: bold; }
-    .xpill { flex: 1; background: #0284c7; color: #fff; border: none; padding: 8px; border-radius: 8px; font-weight: bold; }
+    .cpill { width: 100%; background: #10b981; color: #022c22; border: none; padding: 8px; border-radius: 8px; font-weight: bold; margin-top: 8px; }
     .tcode { direction: ltr; text-align: left; font-family: monospace; font-size: 13px; color: #a7f3d0; white-space: pre-wrap; }
     .hidden { display: none; }
   </style>
@@ -56,10 +54,7 @@
     <div class="res" id="out"></div>
     <div class="term hidden" id="boxSec">
       <div class="tcode" id="exBox"></div>
-      <div class="act">
-        <button type="button" class="cpill" id="cpBtn">📋 نسخ الجاهز</button>
-        <button type="button" class="xpill" id="xBtn">🐦 نشر في X</button>
-      </div>
+      <button type="button" class="cpill" id="cpBtn">📋 نسخ الكود / النص الجاهز</button>
     </div>
   </div>
   <script>
@@ -136,5 +131,6 @@
       finally { b.disabled = false; b.innerText = "⚡ تشغيل الذكاء الاصطناعي"; }
     };
     document.getElementById("cpBtn").onclick = function() { if (ext) { navigator.clipboard.writeText(ext); msg("✅ تم النسخ!"); } };
-    document.getElementById("xBtn").onclick = function() {
-      var xh = ["https://x", "com/intent/tweet?text="].join(".");
+  </script>
+</body>
+</html>
