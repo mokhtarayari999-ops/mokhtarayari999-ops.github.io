@@ -27,7 +27,7 @@
 </head>
 <body>
   <div class="top">
-    <div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● 3.5</small></div>
+    <div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● Auto-AI</small></div>
     <button type="button" class="btn-sm" id="kTog">🔑 المفتاح</button>
   </div>
   <div class="card" id="kCard">
@@ -87,17 +87,30 @@
       if (!k) { document.getElementById("kCard").classList.remove("hidden"); return msg("⚠️ أدخل المفتاح أولاً."); }
       var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim();
       if (!f.files.length && !t) return msg("⚠️ اكتب نصاً أو أرفق صورة.");
-      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري الاتصال...");
+      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري البحث عن أسرع سيرفر متاح...");
       var p = new Array({ text: pr[cur] }); if (t) p.push({ text: t });
       if (f.files.length) { var fo = f.files.item(0); p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
       try {
         var h = ["generativelanguage", "googleapis", "com"].join(".");
-        var r = await fetch("https://" + h + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(k), {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: new Array({ parts: p }) })
-        });
-        var d = await r.json();
-        if (d.error) throw new Error(d.error.message);
-        var rep = d.candidates.at(0).content.parts.at(0).text, s = rep.indexOf(O), e = rep.lastIndexOf(C);
+        var mr = await fetch("https://" + h + "/v1beta/models?key=" + encodeURIComponent(k));
+        var md = await mr.json();
+        if (md.error) throw new Error(md.error.message);
+        var list = (md.models || new Array()).filter(function(m) {
+          return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf("generateContent") !== -1 &&
+            m.name.indexOf("tts") === -1 && m.name.indexOf("audio") === -1 && m.name.indexOf("image") === -1 && m.name.indexOf("embedding") === -1;
+        }).map(function(m) { return m.name; });
+        var rep = "", lastErr = "";
+        for (var i = 0; i < list.length; i++) {
+          var r = await fetch("https://" + h + "/v1beta/" + list.at(i) + ":generateContent?key=" + encodeURIComponent(k), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: new Array({ parts: p }) })
+          });
+          var d = await r.json();
+          if (d.error) { lastErr = d.error.message; continue; }
+          rep = d.candidates.at(0).content.parts.at(0).text;
+          break;
+        }
+        if (!rep) throw new Error(lastErr || "كل السيرفرات مشغولة حالياً");
+        var s = rep.indexOf(O), e = rep.lastIndexOf(C);
         if (s !== -1 && e > s) {
           ext = rep.slice(s + O.length, e).trim(); msg((rep.slice(0, s) + rep.slice(e + C.length)).trim());
           document.getElementById("exBox").innerText = ext; document.getElementById("boxSec").classList.remove("hidden");
