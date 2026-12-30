@@ -136,3 +136,5 @@
       finally { b.disabled = false; b.innerText = "⚡ تشغيل الذكاء الاصطناعي"; }
     };
     document.getElementById("cpBtn").onclick = function() { if (ext) { navigator.clipboard.writeText(ext); msg("✅ تم النسخ!"); } };
+    document.getElementById("xBtn").onclick = function() {
+      var xh = ["https://x", "com/intent/tweet?text="].join(".");
