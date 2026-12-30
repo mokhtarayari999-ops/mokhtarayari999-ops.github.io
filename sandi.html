@@ -9,24 +9,23 @@
     body { background: radial-gradient(circle at top, #172554, #05070e 60%); color: #f8fafc; margin: 0; padding: 14px; min-height: 100vh; }
     .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
     .badge { background: linear-gradient(135deg, #2563eb, #06b6d4); padding: 4px 9px; border-radius: 8px; margin-left: 6px; }
-    .btn-sm { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn-sm { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
     .card { background: rgba(17,24,39,0.9); border: 1px solid #1e293b; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .sk { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; text-align: right; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .sk { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; text-align: right; color: #fff; font-weight: bold; font-size: 13px; }
     .sk.active { background: #0c4a6e; border-color: #38bdf8; }
     .conn-box { background: #090d16; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; margin-top: 10px; }
     .conn-row { display: flex; gap: 6px; margin-top: 6px; }
     .bar { display: flex; gap: 8px; margin-top: 10px; }
-    .tbtn { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+    .tbtn { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 10px; font-size: 12px; }
     input, textarea { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 10px; font-size: 13px; margin-top: 8px; }
-    .cta { width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: bold; margin-top: 10px; cursor: pointer; }
-    .cta:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cta { width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: bold; margin-top: 10px; }
     .res { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
     .term { margin-top: 12px; background: #020617; border: 1px solid #10b981; border-radius: 12px; padding: 10px; }
     .act-row { display: flex; gap: 8px; margin-top: 8px; }
-    .cpill { flex: 2; background: #10b981; color: #022c22; border: none; padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .xpill { flex: 1; background: #0284c7; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .tcode { direction: ltr; text-align: left; font-family: monospace; font-size: 13px; color: #a7f3d0; white-space: pre-wrap; word-break: break-word; }
+    .cpill { flex: 2; background: #10b981; color: #022c22; border: none; padding: 9px; border-radius: 8px; font-weight: bold; }
+    .xpill { flex: 1; background: #0284c7; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: bold; }
+    .tcode { direction: ltr; text-align: left; font-family: monospace; font-size: 13px; color: #a7f3d0; white-space: pre-wrap; }
     .hidden { display: none; }
   </style>
 </head>
@@ -72,4 +71,72 @@
     </div>
   </div>
   <script>
-    var ext = "", cur = "reply", O = "
+    var ext = "", cur = "reply", O = "===START===", C = "===END===";
+    var MEM_URL = ["https://mokhtarayari999-ops", "github", "io/memory.html"].join(".");
+    var pr = {
+      reply: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بترجمة وشرح المحتوى بالدارجة التونسية، ثم ضع الرد الانجليزي المقترح فقط بين " + O + " و " + C,
+      post: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad)، ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
+      code: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح المشكل بالدارجة التونسية مباشرة وباختصار، ثم ضع الكود الكامل النظيف فقط بين " + O + " و " + C,
+      gumroad: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). اشرح استراتيجية البيع بالدارجة التونسية مباشرة لمنتج بـ 19$ على Gumroad، ثم ضع صفحة البيع الانجليزية فقط بين " + O + " و " + C
+    };
+    function msg(t) { document.getElementById("rCard").classList.remove("hidden"); document.getElementById("out").innerText = t; }
+    var sk = localStorage.getItem("gemini_api_key");
+    if (sk) { document.getElementById("kIn").value = sk; document.getElementById("kCard").classList.add("hidden"); }
+    document.getElementById("kTog").onclick = function() { document.getElementById("kCard").classList.toggle("hidden"); };
+    document.getElementById("kSave").onclick = function() {
+      var k = document.getElementById("kIn").value.replace(/[^\x21-\x7E]/g, "");
+      if (!k) return msg("⚠️ الصق المفتاح أولاً.");
+      localStorage.setItem("gemini_api_key", k); document.getElementById("kCard").classList.add("hidden"); msg("✅ تم الحفظ.");
+    };
+    document.querySelectorAll(".sk").forEach(function(b) {
+      b.onclick = function() {
+        document.querySelectorAll(".sk").forEach(function(x) { x.classList.remove("active"); });
+        b.classList.add("active"); cur = b.getAttribute("data-s");
+      };
+    });
+    document.getElementById("memBtn").onclick = function() { document.getElementById("urlIn").value = MEM_URL; };
+    document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
+    document.getElementById("cBtn").onclick = function() {
+      document.getElementById("tIn").value = ""; document.getElementById("urlIn").value = "";
+      document.getElementById("imgIn").value = ""; document.getElementById("rCard").classList.add("hidden");
+    };
+    function toB64(f) { return new Promise(function(r) { var rd = new FileReader(); rd.onload = function() { r(rd.result.split(",").at(1)); }; rd.readAsDataURL(f); }); }
+    async function fetchWeb(u) {
+      try {
+        var px = ["https://api.allorigins", "win/get?url="].join(".");
+        var r = await fetch(px + encodeURIComponent(u));
+        var j = await r.json();
+        var doc = new DOMParser().parseFromString(j.contents || "", "text/html");
+        return (doc.body ? doc.body.innerText : "").slice(0, 6000);
+      } catch (e) { return ""; }
+    }
+    document.getElementById("runBtn").onclick = async function() {
+      var k = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
+      if (!k) { document.getElementById("kCard").classList.remove("hidden"); return msg("⚠️ أدخل المفتاح أولاً."); }
+      var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim(), u = document.getElementById("urlIn").value.trim();
+      if (!f.files.length && !t && !u) return msg("⚠️ اكتب نصاً أو حط رابط أو أرفق صورة.");
+      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden");
+      var p = new Array({ text: pr[cur] });
+      if (u) {
+        msg("🌐 جاري سحب وقراءة الرابط...");
+        var webTxt = await fetchWeb(u);
+        if (webTxt) p.push({ text: "محتوى الرابط:\n" + webTxt });
+      }
+      if (t) p.push({ text: t });
+      if (f.files.length) { var fo = f.files.item(0); p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
+      msg("⚡ جاري التحليل...");
+      try {
+        var h = ["generativelanguage", "googleapis", "com"].join(".");
+        var mr = await fetch("https://" + h + "/v1beta/models?key=" + encodeURIComponent(k));
+        var md = await mr.json();
+        if (md.error) throw new Error(md.error.message);
+        var all = (md.models || new Array()).filter(function(m) {
+          return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf("generateContent") !== -1 &&
+            m.name.indexOf("tts") === -1 && m.name.indexOf("audio") === -1 && m.name.indexOf("image") === -1 &&
+            m.name.indexOf("embedding") === -1 && m.name.indexOf("thinking") === -1 && m.name.indexOf("2.5") === -1;
+        }).map(function(m) { return m.name; });
+        var flash = all.filter(function(n) { return n.indexOf("flash") !== -1; });
+        var list = flash.concat(all.filter(function(n) { return n.indexOf("flash") === -1; }));
+        var rep = "", lastErr = "";
+        for (var i = 0; i < list.length; i++) {
+          var r = await fetch("https://" + h + "/v1beta/" + list.at(i) + ":generateContent?key=" + encodeURIComponent(k), {
