@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sandi AI Pro — Connectors</title>
+  <title>Sandi AI Pro</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { background: radial-gradient(circle at top, #172554, #05070e 60%); color: #f8fafc; margin: 0; padding: 14px; min-height: 100vh; }
@@ -14,24 +14,22 @@
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .sk { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; text-align: right; color: #fff; font-weight: bold; font-size: 13px; }
     .sk.active { background: #0c4a6e; border-color: #38bdf8; }
-    .conn-box { background: #090d16; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; margin-top: 10px; }
-    .conn-row { display: flex; gap: 6px; margin-top: 6px; }
     .bar { display: flex; gap: 8px; margin-top: 10px; }
     .tbtn { flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 8px; border-radius: 10px; font-size: 12px; }
-    input, textarea { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 10px; font-size: 13px; margin-top: 8px; }
+    input, textarea { width: 100%; background: #020617; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 11px; font-size: 14px; margin-top: 8px; }
     .cta { width: 100%; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: bold; margin-top: 10px; }
     .res { white-space: pre-wrap; line-height: 1.7; font-size: 14px; }
     .term { margin-top: 12px; background: #020617; border: 1px solid #10b981; border-radius: 12px; padding: 10px; }
-    .act-row { display: flex; gap: 8px; margin-top: 8px; }
-    .cpill { flex: 2; background: #10b981; color: #022c22; border: none; padding: 9px; border-radius: 8px; font-weight: bold; }
-    .xpill { flex: 1; background: #0284c7; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: bold; }
+    .act { display: flex; gap: 8px; margin-top: 8px; }
+    .cpill { flex: 2; background: #10b981; color: #022c22; border: none; padding: 8px; border-radius: 8px; font-weight: bold; }
+    .xpill { flex: 1; background: #0284c7; color: #fff; border: none; padding: 8px; border-radius: 8px; font-weight: bold; }
     .tcode { direction: ltr; text-align: left; font-family: monospace; font-size: 13px; color: #a7f3d0; white-space: pre-wrap; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="top">
-    <div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● Connectors</small></div>
+    <div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● Auto-AI</small></div>
     <button type="button" class="btn-sm" id="kTog">🔑 المفتاح</button>
   </div>
   <div class="card" id="kCard">
@@ -45,15 +43,9 @@
       <button type="button" class="sk" data-s="code">💻 تصليح كود</button>
       <button type="button" class="sk" data-s="gumroad">🏷️ وصف Gumroad</button>
     </div>
-    <div class="conn-box">
-      <small style="color:#38bdf8;font-weight:bold;">🔌 كونيكتور قراءة الروابط الحية (Web Reader)</small>
-      <div class="conn-row">
-        <input type="text" id="urlIn" style="margin-top:0;direction:ltr;" placeholder="https://..." />
-        <button type="button" class="btn-sm" id="memBtn" style="white-space:nowrap;">🧠 ذاكرتي</button>
-      </div>
-    </div>
     <input type="file" id="imgIn" accept="image/*" />
     <div class="bar">
+      <button type="button" class="tbtn" id="memBtn">🧠 ذاكرتي</button>
       <button type="button" class="tbtn" id="pBtn">📋 لصق</button>
       <button type="button" class="tbtn" id="cBtn">🗑️ مسح</button>
     </div>
@@ -64,7 +56,7 @@
     <div class="res" id="out"></div>
     <div class="term hidden" id="boxSec">
       <div class="tcode" id="exBox"></div>
-      <div class="act-row">
+      <div class="act">
         <button type="button" class="cpill" id="cpBtn">📋 نسخ الجاهز</button>
         <button type="button" class="xpill" id="xBtn">🐦 نشر في X</button>
       </div>
@@ -72,7 +64,6 @@
   </div>
   <script>
     var ext = "", cur = "reply", O = "===START===", C = "===END===";
-    var MEM_URL = ["https://mokhtarayari999-ops", "github", "io/memory.html"].join(".");
     var pr = {
       reply: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بترجمة وشرح المحتوى بالدارجة التونسية، ثم ضع الرد الانجليزي المقترح فقط بين " + O + " و " + C,
       post: "أجب باللهجة التونسية العامية حصراً (وليس المغربية). ابدأ مباشرة بشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad)، ثم ضع البوست الانجليزي فقط بين " + O + " و " + C,
@@ -94,37 +85,27 @@
         b.classList.add("active"); cur = b.getAttribute("data-s");
       };
     });
-    document.getElementById("memBtn").onclick = function() { document.getElementById("urlIn").value = MEM_URL; };
-    document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
-    document.getElementById("cBtn").onclick = function() {
-      document.getElementById("tIn").value = ""; document.getElementById("urlIn").value = "";
-      document.getElementById("imgIn").value = ""; document.getElementById("rCard").classList.add("hidden");
-    };
-    function toB64(f) { return new Promise(function(r) { var rd = new FileReader(); rd.onload = function() { r(rd.result.split(",").at(1)); }; rd.readAsDataURL(f); }); }
-    async function fetchWeb(u) {
+    document.getElementById("memBtn").onclick = async function() {
+      msg("🧠 جاري تحميل ذاكرتك...");
       try {
-        var px = ["https://api.allorigins", "win/get?url="].join(".");
-        var r = await fetch(px + encodeURIComponent(u));
-        var j = await r.json();
-        var doc = new DOMParser().parseFromString(j.contents || "", "text/html");
-        return (doc.body ? doc.body.innerText : "").slice(0, 6000);
-      } catch (e) { return ""; }
-    }
+        var r = await fetch("memory.html?t=" + Date.now());
+        var html = await r.text();
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        document.getElementById("tIn").value = "بناءً على بيانات مشروعي:\n" + doc.body.innerText.trim().slice(0, 2500) + "\n\nالمطلوب: ";
+        msg("✅ تم تحميل ذاكرتك في المربع! اكتب طلبك في الآخر واضغط تشغيل.");
+      } catch (e) { msg("⚠️ تعذر تحميل الذاكرة."); }
+    };
+    document.getElementById("pBtn").onclick = async function() { try { document.getElementById("tIn").value = await navigator.clipboard.readText(); } catch (e) { msg("⚠️ اعمل Coller يدوياً."); } };
+    document.getElementById("cBtn").onclick = function() { document.getElementById("tIn").value = ""; document.getElementById("imgIn").value = ""; document.getElementById("rCard").classList.add("hidden"); };
+    function toB64(f) { return new Promise(function(r) { var rd = new FileReader(); rd.onload = function() { r(rd.result.split(",").at(1)); }; rd.readAsDataURL(f); }); }
     document.getElementById("runBtn").onclick = async function() {
       var k = (localStorage.getItem("gemini_api_key") || "").replace(/[^\x21-\x7E]/g, "");
       if (!k) { document.getElementById("kCard").classList.remove("hidden"); return msg("⚠️ أدخل المفتاح أولاً."); }
-      var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim(), u = document.getElementById("urlIn").value.trim();
-      if (!f.files.length && !t && !u) return msg("⚠️ اكتب نصاً أو حط رابط أو أرفق صورة.");
-      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden");
-      var p = new Array({ text: pr[cur] });
-      if (u) {
-        msg("🌐 جاري سحب وقراءة الرابط...");
-        var webTxt = await fetchWeb(u);
-        if (webTxt) p.push({ text: "محتوى الرابط:\n" + webTxt });
-      }
-      if (t) p.push({ text: t });
+      var f = document.getElementById("imgIn"), t = document.getElementById("tIn").value.trim();
+      if (!f.files.length && !t) return msg("⚠️ اكتب نصاً أو أرفق صورة.");
+      var b = this; b.disabled = true; b.innerText = "⏳ جاري التنفيذ..."; document.getElementById("boxSec").classList.add("hidden"); msg("جاري الاتصال بأسرع سيرفر...");
+      var p = new Array({ text: pr[cur] }); if (t) p.push({ text: t });
       if (f.files.length) { var fo = f.files.item(0); p.push({ inline_data: { mime_type: fo.type, data: await toB64(fo) } }); }
-      msg("⚡ جاري التحليل...");
       try {
         var h = ["generativelanguage", "googleapis", "com"].join(".");
         var mr = await fetch("https://" + h + "/v1beta/models?key=" + encodeURIComponent(k));
@@ -140,3 +121,19 @@
         var rep = "", lastErr = "";
         for (var i = 0; i < list.length; i++) {
           var r = await fetch("https://" + h + "/v1beta/" + list.at(i) + ":generateContent?key=" + encodeURIComponent(k), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: new Array({ parts: p }) })
+          });
+          var d = await r.json();
+          if (d.error) { lastErr = d.error.message; continue; }
+          rep = d.candidates.at(0).content.parts.at(0).text;
+          break;
+        }
+        if (!rep) throw new Error(lastErr || "كل السيرفرات مشغولة حالياً");
+        var s = rep.indexOf(O), e = rep.lastIndexOf(C);
+        if (s !== -1 && e > s) {
+          ext = rep.slice(s + O.length, e).trim(); msg((rep.slice(0, s) + rep.slice(e + C.length)).trim());
+          document.getElementById("exBox").innerText = ext; document.getElementById("boxSec").classList.remove("hidden");
+        } else { ext = ""; msg(rep); }
+      } catch (err) { msg("❌ خطأ: " + err.message); }
+      finally { b.disabled = false; b.innerText = "⚡ تشغيل الذكاء الاصطناعي"; }
+    };
