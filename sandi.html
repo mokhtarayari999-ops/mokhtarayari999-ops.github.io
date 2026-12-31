@@ -1,67 +1,31 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sandi AI Pro</title>
-  <style>
-    *{box-sizing:border-box;font-family:system-ui,sans-serif}
-    body{background:radial-gradient(circle at top,#172554,#05070e 60%);color:#f8fafc;margin:0;padding:14px;min-height:100vh}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e293b}
-    .badge{background:linear-gradient(135deg,#2563eb,#06b6d4);padding:4px 9px;border-radius:8px;margin-left:6px}
-    .btn-sm{background:#1e293b;border:1px solid #334155;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px}
-    .card{background:rgba(17,24,39,0.9);border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .sk{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:right;color:#fff;font-weight:bold;font-size:13px}
-    .sk.active{background:#0c4a6e;border-color:#38bdf8}
-    .bar{display:flex;gap:6px;margin-top:10px}
-    .tbtn{flex:1;background:#1e293b;border:1px solid #334155;color:#fff;padding:8px 4px;border-radius:10px;font-size:12px}
-    .tbtn.rec{background:#991b1b;border-color:#f87171}
-    .tbtn.ready{background:#065f46;border-color:#34d399}
-    input,textarea{width:100%;background:#020617;border:1px solid #334155;color:#fff;border-radius:12px;padding:11px;font-size:14px;margin-top:8px}
-    .cta{width:100%;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:bold;margin-top:10px}
-    .res{white-space:pre-wrap;line-height:1.7;font-size:14px}
-    .term{margin-top:12px;background:#020617;border:1px solid #10b981;border-radius:12px;padding:10px}
-    .cpill{width:100%;background:#10b981;color:#022c22;border:none;padding:8px;border-radius:8px;font-weight:bold;margin-top:8px}
-    .tcode{direction:ltr;text-align:left;font-family:monospace;font-size:13px;color:#a7f3d0;white-space:pre-wrap}
-    .hidden{display:none}
-  </style>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Sandi AI Pro</title>
+<style>*{box-sizing:border-box;font-family:system-ui,sans-serif}body{background:radial-gradient(circle at top,#172554,#05070e 60%);color:#f8fafc;margin:0;padding:14px;min-height:100vh}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e293b}.badge{background:linear-gradient(135deg,#2563eb,#06b6d4);padding:4px 9px;border-radius:8px;margin-left:6px}.btn-sm{background:#1e293b;border:1px solid #334155;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px}.card{background:rgba(17,24,39,0.9);border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:right;color:#fff;font-weight:bold;font-size:13px}.sk.active{background:#0c4a6e;border-color:#38bdf8}.bar{display:flex;gap:6px;margin-top:10px}.tbtn{flex:1;background:#1e293b;border:1px solid #334155;color:#fff;padding:8px 4px;border-radius:10px;font-size:12px}.tbtn.rec{background:#991b1b;border-color:#f87171}.tbtn.ready{background:#065f46;border-color:#34d399}input,textarea{width:100%;background:#020617;border:1px solid #334155;color:#fff;border-radius:12px;padding:11px;font-size:14px;margin-top:8px}.cta{width:100%;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:bold;margin-top:10px}.res{white-space:pre-wrap;line-height:1.7;font-size:14px}.term{margin-top:12px;background:#020617;border:1px solid #10b981;border-radius:12px;padding:10px}.cpill{width:100%;background:#10b981;color:#022c22;border:none;padding:8px;border-radius:8px;font-weight:bold;margin-top:8px}.tcode{direction:ltr;text-align:left;font-family:monospace;font-size:13px;color:#a7f3d0;white-space:pre-wrap}.hidden{display:none}</style>
 </head>
 <body>
-  <div class="top"><div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● Auto-AI</small></div><button type="button" class="btn-sm" id="kTog">🔑 المفتاح</button></div>
-  <div class="card" id="kCard"><input type="password" id="kIn" placeholder="AIzaSy..." /><button type="button" class="cta" id="kSave">حفظ المفتاح</button></div>
-  <div class="card">
-    <div class="grid">
-      <button type="button" class="sk active" data-s="reply">💬 ترجمة ورد X/Reddit</button>
-      <button type="button" class="sk" data-s="post">🚀 بوست بيع 19$</button>
-      <button type="button" class="sk" data-s="code">💻 تصليح كود</button>
-      <button type="button" class="sk" data-s="gumroad">🏷️ وصف Gumroad</button>
-    </div>
-    <input type="file" id="imgIn" accept="image/*" />
-    <div class="bar">
-      <button type="button" class="tbtn" id="micBtn">🎙️ فويس</button>
-      <button type="button" class="tbtn" id="memBtn">🧠 ذاكرتي</button>
-      <button type="button" class="tbtn" id="pBtn">📋 لصق</button>
-      <button type="button" class="tbtn" id="cBtn">🗑️ مسح</button>
-    </div>
-    <textarea id="tIn" rows="3" placeholder="اكتب فكرتك بالدارجة أو تكلّم بالمايك..."></textarea>
-    <button type="button" class="cta" id="runBtn">⚡ تشغيل الذكاء الاصطناعي</button>
-  </div>
-  <div class="card hidden" id="rCard"><div class="res" id="out"></div><div class="term hidden" id="boxSec"><div class="tcode" id="exBox"></div><button type="button" class="cpill" id="cpBtn">📋 نسخ الكود / النص الجاهز</button></div></div>
-  <script>
-    var ext="",cur="reply",O="===START===",C="===END===",audB64="",audMime="",recObj=null,recChunks=new Array(),isRec=false;
-    var pr={reply:"أجب بالدارجة التونسية حصراً. ترجم واشرح المحتوى بالدارجة التونسية ثم ضع الرد الانجليزي فقط بين "+O+" و "+C,post:"أجب بالدارجة التونسية حصراً. اشرح فكرة التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad) ثم ضع البوست الانجليزي فقط بين "+O+" و "+C,code:"أجب بالدارجة التونسية حصراً. اشرح المشكل بالدارجة التونسية باختصار ثم ضع الكود الكامل النظيف فقط بين "+O+" و "+C,gumroad:"أجب بالدارجة التونسية حصراً. اشرح استراتيجية البيع بالدارجة التونسية لمنتج بـ 19$ على Gumroad ثم ضع صفحة البيع الانجليزية فقط بين "+O+" و "+C};
-    function msg(t){document.getElementById("rCard").classList.remove("hidden");document.getElementById("out").innerText=t;}
-    var sk=localStorage.getItem("gemini_api_key");if(sk){document.getElementById("kIn").value=sk;document.getElementById("kCard").classList.add("hidden");}
-    document.getElementById("kTog").onclick=function(){document.getElementById("kCard").classList.toggle("hidden");};
-    document.getElementById("kSave").onclick=function(){var k=document.getElementById("kIn").value.replace(/[^\x21-\x7E]/g,"");if(!k)return msg("⚠️ الصق المفتاح أولاً.");localStorage.setItem("gemini_api_key",k);document.getElementById("kCard").classList.add("hidden");msg("✅ تم الحفظ.");};
-    document.querySelectorAll(".sk").forEach(function(b){b.onclick=function(){document.querySelectorAll(".sk").forEach(function(x){x.classList.remove("active");});b.classList.add("active");cur=b.getAttribute("data-s");};});
-    function toB64(f){return new Promise(function(r){var rd=new FileReader();rd.onload=function(){r(rd.result.split(",").at(1));};rd.readAsDataURL(f);});}
-    document.getElementById("micBtn").onclick=async function(){var mb=this;if(!isRec){try{var st=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=new Array();recObj=new MediaRecorder(st);recObj.ondataavailable=function(ev){if(ev.data&&ev.data.size>0)recChunks.push(ev.data);};recObj.onstop=async function(){st.getTracks().forEach(function(tr){tr.stop();});audMime=(recObj.mimeType||"audio/webm").split(";").at(0);audB64=await toB64(new Blob(recChunks,{type:audMime}));mb.classList.remove("rec");mb.classList.add("ready");mb.innerText="✅ صوت جاهز";msg("🎙️ تم التسجيل! اضغط تشغيل الذكاء الاصطناعي.");};recObj.start();isRec=true;mb.classList.remove("ready");mb.classList.add("rec");mb.innerText="⏹️ إيقاف";msg("🔴 تكلّم توا وبعد اضغط إيقاف...");}catch(e){msg("⚠️ فعّل إذن الميكروفون.");}}else{isRec=false;if(recObj&&recObj.state!=="inactive")recObj.stop();}};
-    document.getElementById("memBtn").onclick=async function(){msg("🧠 جاري تحميل ذاكرتك...");try{var r=await fetch("memory.html?t="+Date.now());var doc=new DOMParser().parseFromString(await r.text(),"text/html");document.getElementById("tIn").value="بناءً على بيانات مشروعي:\n"+doc.body.innerText.trim().slice(0,2500)+"\n\nالمطلوب: ";msg("✅ تم تحميل ذاكرتك!");}catch(e){msg("⚠️ تعذر تحميل الذاكرة.");}};
-    document.getElementById("pBtn").onclick=async function(){try{document.getElementById("tIn").value=await navigator.clipboard.readText();}catch(e){msg("⚠️ اعمل Coller يدوياً.");}};
-    document.getElementById("cBtn").onclick=function(){document.getElementById("tIn").value="";document.getElementById("imgIn").value="";audB64="";audMime="";var mb=document.getElementById("micBtn");mb.classList.remove("rec","ready");mb.innerText="🎙️ فويس";document.getElementById("rCard").classList.add("hidden");};
-    document.getElementById("runBtn").onclick=async function(){if(isRec)return msg("⚠️ أوقف التسجيل أولاً.");var k=(localStorage.getItem("gemini_api_key")||"").replace(/[^\x21-\x7E]/g,"");if(!k){document.getElementById("kCard").classList.remove("hidden");return msg("⚠️ أدخل المفتاح أولاً.");}var f=document.getElementById("imgIn"),t=document.getElementById("tIn").value.trim();if(!f.files.length&&!t&&!audB64)return msg("⚠️ اكتب نصاً، سجّل صوتاً، أو أرفق صورة.");var b=this;b.disabled=true;b.innerText="⏳ جاري التنفيذ...";document.getElementById("boxSec").classList.add("hidden");msg("⚡ جاري الاتصال...");var p=new Array({text:pr[cur]});if(t)p.push({text:t});if(audB64)p.push({inline_data:{mime_type:audMime,data:audB64}});if(f.files.length){var fo=f.files.item(0);p.push({inline_data:{mime_type:fo.type,data:await toB64(fo)}});}try{var h=["generativelanguage","googleapis","com"].join(".");var list=["models/gemini-3.5-flash-lite","models/gemini-3.5-flash","models/gemini-2.0-flash"];try{var mr=await fetch("https://"+h+"/v1beta/models?key="+encodeURIComponent(k));var md=await mr.json();if(md.models){var dyn=md.models.filter(function(m){return m.supportedGenerationMethods&&m.supportedGenerationMethods.indexOf("generateContent")!==-1&&m.name.indexOf("flash")!==-1&&m.name.indexOf("tts")===-1&&m.name.indexOf("audio")===-1&&m.name.indexOf("image")===-1&&m.name.indexOf("thinking")===-1&&m.name.indexOf("2.5")===-1;}).map(function(m){return m.name;});if(dyn.length)list=dyn;}}catch(e){}var rep="",lastErr="";for(var i=0;i<list.length;i++){msg("⚡ محاولة مع "+list.at(i).replace("models/","")+"...");var ac=new AbortController();var tid=setTimeout(function(){ac.abort();},15000);try{var r=await fetch("https://"+h+"/v1beta/"+list.at(i)+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},signal:ac.signal,body:JSON.stringify({contents:new Array({parts:p})})});clearTimeout(tid);var d=await r.json();if(d.error){lastErr=d.error.message;continue;}rep=d.candidates.at(0).content.parts.at(0).text;break;}catch(fe){clearTimeout(tid);lastErr="انتهت المهلة، جاري التبديل...";continue;}}if(!rep)throw new Error(lastErr||"تعذر الاتصال بالسيرفر");var s=rep.indexOf(O),e=rep.lastIndexOf(C);if(s!==-1&&e>s){ext=rep.slice(s+O.length,e).trim();msg((rep.slice(0,s)+rep.slice(e+C.length)).trim());document.getElementById("exBox").innerText=ext;document.getElementById("boxSec").classList.remove("hidden");}else{ext="";msg(rep);}}catch(err){msg("❌ خطأ: "+err.message);}finally{b.disabled=false;b.innerText="⚡ تشغيل الذكاء الاصطناعي";}};
-    document.getElementById("cpBtn").onclick=function(){if(ext){navigator.clipboard.writeText(ext);msg("✅ تم النسخ!");}};
-  </script>
-</body>
+<div class="top"><div><span class="badge">⚡</span><b>Sandi AI Pro</b> <small style="color:#34d399;">● Claude-Core</small></div><button type="button" class="btn-sm" id="kTog">🔑 المفتاح</button></div>
+<div class="card" id="kCard"><input type="password" id="kIn" placeholder="AIzaSy..." /><button type="button" class="cta" id="kSave">حفظ المفتاح</button></div>
+<div class="card">
+<div class="grid"><button type="button" class="sk active" data-s="reply">💬 ترجمة ورد X/Reddit</button><button type="button" class="sk" data-s="post">🚀 بوست بيع 19$</button><button type="button" class="sk" data-s="code">💻 تصليح كود</button><button type="button" class="sk" data-s="gumroad">🏷️ وصف Gumroad</button></div>
+<input type="file" id="imgIn" accept="image/*" />
+<div class="bar"><button type="button" class="tbtn" id="micBtn">🎙️ فويس</button><button type="button" class="tbtn" id="memBtn">🧠 ذاكرتي</button><button type="button" class="tbtn" id="pBtn">📋 لصق</button><button type="button" class="tbtn" id="cBtn">🗑️ مسح</button></div>
+<textarea id="tIn" rows="3" placeholder="اكتب فكرتك بالدارجة أو تكلّم بالمايك..."></textarea>
+<button type="button" class="cta" id="runBtn">⚡ تشغيل الذكاء الاصطناعي</button>
+</div>
+<div class="card hidden" id="rCard"><div class="res" id="out"></div><div class="term hidden" id="boxSec"><div class="tcode" id="exBox"></div><button type="button" class="cpill" id="cpBtn">📋 نسخ الكود / النص الجاهز</button></div></div>
+<script>
+var ext="",cur="reply",O="===START===",C="===END===",audB64="",audMime="",recObj=null,recChunks=new Array(),isRec=false;
+var sysCore="You are an elite Senior Principal Software Engineer and Direct-Response Copywriter (Claude Sonnet caliber). Rules: 1) Always explain, analyze, and advise in warm, sharp Tunisian Arabic outside the markers. 2) Put ONLY the final, clean, production-ready English copy or complete bug-free code strictly between "+O+" and "+C+" with zero markdown fences inside. 3) For English posts/replies: write authentic, high-converting native English, strictly banning robotic AI cliches (delve, game-changer, unlock, elevate, tapestry). 4) For code: think step-by-step, verify edge cases, and output complete, zero-error code.";
+var pr={reply:"حلّل المحتوى واشرحو بالدارجة التونسية ثم اكتب أذكى رد إنجليزي طبيعي ومقنع بين "+O+" و "+C,post:"اشرح زاوية التسويق بالدارجة التونسية لتطبيقات مختار العياري (19$ على Gumroad) ثم اكتب بوست إنجليزي فيروسي مقنع بين "+O+" و "+C,code:"حدّد سبب المشكل بدقة بالدارجة التونسية ثم اكتب الكود الكامل النظيف الخالي من الأخطاء بين "+O+" و "+C,gumroad:"اشرح خطة الإقناع بالدارجة التونسية لبيع منتج بـ 19$ ثم اكتب صفحة مبيعات إنجليزية عالية التحويل بين "+O+" و "+C};
+function msg(t){document.getElementById("rCard").classList.remove("hidden");document.getElementById("out").innerText=t;}
+var sk=localStorage.getItem("gemini_api_key");if(sk){document.getElementById("kIn").value=sk;document.getElementById("kCard").classList.add("hidden");}
+document.getElementById("kTog").onclick=function(){document.getElementById("kCard").classList.toggle("hidden");};
+document.getElementById("kSave").onclick=function(){var k=document.getElementById("kIn").value.replace(/[^\x21-\x7E]/g,"");if(!k)return msg("⚠️ الصق المفتاح أولاً.");localStorage.setItem("gemini_api_key",k);document.getElementById("kCard").classList.add("hidden");msg("✅ تم الحفظ.");};
+document.querySelectorAll(".sk").forEach(function(b){b.onclick=function(){document.querySelectorAll(".sk").forEach(function(x){x.classList.remove("active");});b.classList.add("active");cur=b.getAttribute("data-s");};});
+function toB64(f){return new Promise(function(r){var rd=new FileReader();rd.onload=function(){r(rd.result.split(",").at(1));};rd.readAsDataURL(f);});}
+document.getElementById("micBtn").onclick=async function(){var mb=this;if(!isRec){try{var st=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=new Array();recObj=new MediaRecorder(st);recObj.ondataavailable=function(ev){if(ev.data&&ev.data.size>0)recChunks.push(ev.data);};recObj.onstop=async function(){st.getTracks().forEach(function(tr){tr.stop();});audMime=(recObj.mimeType||"audio/webm").split(";").at(0);audB64=await toB64(new Blob(recChunks,{type:audMime}));mb.classList.remove("rec");mb.classList.add("ready");mb.innerText="✅ صوت جاهز";msg("🎙️ تم التسجيل! اضغط تشغيل الذكاء الاصطناعي.");};recObj.start();isRec=true;mb.classList.remove("ready");mb.classList.add("rec");mb.innerText="⏹️ إيقاف";msg("🔴 تكلّم توا وبعد اضغط إيقاف...");}catch(e){msg("⚠️ فعّل إذن الميكروفون.");}}else{isRec=false;if(recObj&&recObj.state!=="inactive")recObj.stop();}};
+document.getElementById("memBtn").onclick=async function(){msg("🧠 جاري تحميل ذاكرتك...");try{var r=await fetch("memory.html?t="+Date.now());var doc=new DOMParser().parseFromString(await r.text(),"text/html");document.getElementById("tIn").value="بناءً على بيانات مشروعي:\n"+doc.body.innerText.trim().slice(0,2500)+"\n\nالمطلوب: ";msg("✅ تم تحميل ذاكرتك!");}catch(e){msg("⚠️ تعذر تحميل الذاكرة.");}};
+document.getElementById("pBtn").onclick=async function(){try{document.getElementById("tIn").value=await navigator.clipboard.readText();}catch(e){msg("⚠️ اعمل Coller يدوياً.");}};
+document.getElementById("cBtn").onclick=function(){document.getElementById("tIn").value="";document.getElementById("imgIn").value="";audB64="";audMime="";var mb=document.getElementById("micBtn");mb.classList.remove("rec","ready");mb.innerText="🎙️ فويس";document.getElementById("rCard").classList.add("hidden");};
