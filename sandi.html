@@ -8,8 +8,8 @@
 <div class="card hidden" id="rCard"><div class="res" id="out"></div><div class="term hidden" id="boxSec"><div class="tcode" id="exBox"></div><div class="bar"><button type="button" class="cpill" id="cpBtn">📋 نسخ الكود</button><button type="button" class="pvill" id="pvBtn">👁️ معاينة حية</button></div><iframe id="pvF" class="hidden" sandbox="allow-scripts"></iframe></div></div>
 <script>
 var $=id=>document.getElementById(id),ext="",cur="reply",O="===START===",C="===END===",aB="",aM="",rec=null,ch=[],on=0;
-var sys="Senior Dev & Copywriter. Write Tunisian Arabic ONLY in Arabic letters—NEVER Franco/Latin. Put ONLY clean English text or code strictly between "+O+" and "+C+" without backticks.";
-var pr={reply:"هذا بوست لشخص آخر. ترجمه بالدارجة بالحروف العربية فقط، ثم اكتب بين "+O+" و "+C+" رداً إنجليزياً ذكياً بصفتي خبيراً يجيب على صاحب البوست بدون إشهار",post:"اشرح بالدارجة لتطبيقات مختار العياري (19$) ثم اكتب بوست إنجليزي بين "+O+" و "+C,code:"اشرح بالدارجة ثم اكتب الكود الكامل بين "+O+" و "+C,gumroad:"اشرح بالدارجة لمنتج 19$ ثم اكتب وصف بيع إنجليزي بين "+O+" و "+C};
+var sys="You are talking directly to Mokhtar Ayari (the living creator of these apps). Write Tunisian Arabic ONLY in Arabic letters—NEVER Franco/Latin. Put ONLY clean English text or code strictly between "+O+" and "+C+" without backticks.";
+var pr={reply:"هذا بوست لشخص آخر. ترجمه بالدارجة بالحروف العربية فقط، ثم اكتب بين "+O+" و "+C+" رداً إنجليزياً ذكياً بصفتي خبيراً يجيب على صاحب البوست بدون إشهار",post:"اشرح لي بالدارجة كيف أسوّق تطبيقي (19$) ثم اكتب بوست إنجليزي مقنع بين "+O+" و "+C,code:"اشرح لي بالدارجة ثم اكتب الكود الكامل بين "+O+" و "+C,gumroad:"اشرح لي بالدارجة كيف أقنع الزبون بتطبيقي (19$) ثم اكتب وصف بيع إنجليزي بين "+O+" و "+C};
 var msg=t=>{$("rCard").classList.remove("hidden");$("out").innerText=t;};
 var sk=localStorage.getItem("gemini_api_key");if(sk){$("kIn").value=sk;$("kCard").classList.add("hidden");}
 $("kTog").onclick=()=>$("kCard").classList.toggle("hidden");
